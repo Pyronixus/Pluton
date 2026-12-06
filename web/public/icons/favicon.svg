@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="planet" cx="38%" cy="22%" r="78%"><stop offset="0" stop-color="#9bc9ef"/><stop offset=".38" stop-color="#477eaf"/><stop offset=".76" stop-color="#1b3658"/><stop offset="1" stop-color="#09172b"/></radialGradient>
+    <radialGradient id="shine" cx="35%" cy="18%" r="75%"><stop offset="0" stop-color="#d7efff" stop-opacity=".7"/><stop offset=".55" stop-color="#7bb5e8" stop-opacity=".12"/><stop offset="1" stop-color="#07162c" stop-opacity="0"/></radialGradient>
+    <clipPath id="clip"><circle cx="96" cy="96" r="78"/></clipPath>
+    <filter id="glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="192" height="192" rx="28" fill="#03070d"/>
+  <circle cx="96" cy="96" r="82" fill="#4c91ce" opacity=".28" filter="url(#glow)"/>
+  <circle cx="96" cy="96" r="78" fill="url(#planet)"/>
+  <g clip-path="url(#clip)" fill="#071b34" opacity=".34">
+    <path d="M17 86 31 68l18 3 8-11 20 4 9 14-8 9-18 2-9 12-18 2-10 14-13-5z"/>
+    <path d="m67 100 13-9 19 4 9 13-6 15-17 8-7 18-16-2-8-16 7-14z"/>
+    <path d="m112 61 15-10 21 7 8 14-9 12-18-1-8 9-16-7z"/>
+    <path d="m119 111 15-8 20 7 12 16-8 13-19-4-10 10-15-9z"/>
+    <path d="m37 139 16-8 14 7 3 16-14 11-18-7z"/>
+  </g>
+  <circle cx="96" cy="96" r="78" fill="url(#shine)"/>
+  <path d="M37 68c16-28 48-43 78-36" stroke="#d5edff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"/>
+</svg>

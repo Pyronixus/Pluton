@@ -1,0 +1,14 @@
+Pluton
+
+Copyright (c) 2026 Pyronixus
+
+Pluton is derived from WebObsidian.
+WebObsidian: Copyright (c) xnohat
+Source: https://github.com/xnohat/WebObsidian
+
+The MIT License and copyright notices for Pluton and WebObsidian apply to
+the portions of this project to which they correspond. Third-party
+dependencies and bundled assets remain subject to the licenses and notices
+provided by their respective authors. Consult the license files distributed
+with each dependency; package-lock.json records dependency versions but is not
+a complete third-party license inventory.

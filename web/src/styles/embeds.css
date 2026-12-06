@@ -1,0 +1,55 @@
+/* ---- Embedded images: drag-to-resize (Live Preview) + click-to-zoom ---- */
+.cm-image-wrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.cm-image-wrap img.cm-embed-image {
+  max-width: 100%; height: auto; border-radius: var(--radius);
+  cursor: zoom-in; display: block;
+}
+.cm-image-wrap.is-resizing { user-select: none; }
+.cm-image-wrap.is-resizing img.cm-embed-image { cursor: ew-resize; }
+/* Left/right edge bars — appear on hover, drag to set width. */
+.cm-image-resize {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 7px; height: 48px; max-height: 60%;
+  border-radius: 5px; background: var(--interactive-accent);
+  border: 2px solid var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  opacity: 0; cursor: ew-resize; z-index: 4; transition: opacity .12s ease;
+}
+.cm-image-resize-left { left: 5px; }
+.cm-image-resize-right { right: 5px; }
+.cm-image-wrap:hover .cm-image-resize,
+.cm-image-wrap.is-resizing .cm-image-resize { opacity: .9; }
+
+/* ---- Embedded audio/video players: `![[clip.mp4]]` / `![[song.mp3]]` ---- */
+.cm-media-wrap { display: block; max-width: 100%; line-height: 0; margin: 6px 0; }
+video.media-embed {
+  display: block; max-width: 100%; height: auto;
+  border-radius: var(--radius); background: #000;
+}
+audio.media-embed { display: block; width: min(100%, 480px); max-width: 100%; margin: 6px 0; }
+.cm-media-wrap .cm-embed-missing { line-height: normal; }
+/* Direct file view (opening a media file straight from the tree). */
+.preview-inner video.media-fileview { max-height: 80vh; }
+.preview-inner audio.media-fileview { width: min(100%, 520px); }
+
+/* ---- Full-screen image viewer (lightbox) — both Live & Reading ---- */
+.image-lightbox {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0, 0, 0, .85); overflow: hidden;
+  touch-action: none; user-select: none;
+}
+.image-lightbox-img {
+  position: absolute; top: 0; left: 0;
+  transform-origin: 0 0; cursor: grab;
+  will-change: transform; -webkit-user-drag: none;
+}
+.image-lightbox-img:active { cursor: grabbing; }
+.image-lightbox-close {
+  position: absolute; top: 16px; right: 16px; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(0, 0, 0, .4); color: #fff; border: none; cursor: pointer;
+}
+.image-lightbox-close:hover { background: rgba(255, 255, 255, .18); }
+.image-lightbox-close svg { width: 22px; height: 22px; }
+

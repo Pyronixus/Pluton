@@ -1,0 +1,75 @@
+/* ---------- Workspace ---------- */
+.workspace { position: relative; display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+  background: var(--bg-primary); margin: 0; border-radius: 0; }
+.tab-bar {
+  height: var(--header-height); display: flex; align-items: stretch; background: var(--tab-bg);
+  border-bottom: 1px solid var(--bg-modifier-border); overflow: hidden; flex-shrink: 0;
+}
+/* Only the tabs scroll; the toggle/new-note controls stay pinned and never get
+   hidden behind a scrollbar. The scrollbar is hidden so it can't eat the row height. */
+.tab-bar .tab-ctl { flex-shrink: 0; }
+.tab-scroll { display: flex; align-items: stretch; min-width: 0; flex: 0 1 auto;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab-scroll::-webkit-scrollbar { display: none; }
+.tab {
+  display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; cursor: pointer;
+  color: var(--text-faint); font-size: 13px; max-width: 200px; white-space: nowrap;
+  border-right: 1px solid var(--bg-modifier-border);
+}
+.tab.active { background: var(--tab-active-bg); color: var(--text-normal); }
+.tab .title { overflow: hidden; text-overflow: ellipsis; }
+.tab .close { opacity: 0; border-radius: var(--radius-s); width: 20px; height: 20px;
+  display: grid; place-items: center; color: var(--text-faint); }
+.tab:hover .close { opacity: 1; }
+.tab .close:hover { background: var(--bg-modifier-hover); color: var(--text-normal); }
+.tab .dot { color: var(--text-muted); font-size: 9px; }
+.tab-new { width: 34px; display: grid; place-items: center; color: var(--text-faint); cursor: pointer; }
+.tab-new:hover { color: var(--text-normal); }
+
+.view-header {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg-primary);
+  flex-shrink: 0; min-height: 36px;
+}
+.view-header .crumbs { color: var(--text-faint); font-size: 13px; margin: 0 auto; }
+.view-header .crumbs .sep { opacity: .5; margin: 0 4px; }
+.view-header .grow { flex: 1; }
+.tool-btn { border: 0; background: transparent; color: var(--text-faint); cursor: pointer;
+  width: 28px; height: 28px; border-radius: var(--radius-s); display: grid; place-items: center; transition: var(--transition); }
+.tool-btn:hover:not(:disabled) { background: var(--bg-modifier-hover); color: var(--text-normal); }
+.tool-btn.active { color: var(--text-accent); }
+.tool-btn:disabled { opacity: .35; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--bg-modifier-border); border-radius: var(--radius); overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--text-muted); padding: 3px 10px; cursor: pointer; font-size: 12px; }
+.seg button.active { background: var(--interactive-accent); color: var(--text-on-accent); }
+
+.editor-area { flex: 1; overflow: hidden; display: flex; min-height: 0; }
+.pane { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.split-pane { border-left: 1px solid var(--bg-modifier-border); }
+.editor-area.split-down { flex-direction: column; }
+.editor-area.split-down .split-pane { border-left: 0; border-top: 1px solid var(--bg-modifier-border); }
+.split-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-bottom: 1px solid var(--bg-modifier-border); background: var(--bg-primary); font-size: 12px; color: var(--text-faint); }
+.split-head .grow { flex: 1; }
+
+.cm-host { flex: 1; overflow: auto; }
+.cm-editor { height: 100%; background: var(--background-primary) !important; color: var(--text-normal); }
+.cm-editor.cm-focused { outline: none !important; }
+.cm-editor .cm-content { font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal);
+  margin: 0 auto; padding: 28px var(--file-margins) 40vh; caret-color: var(--text-normal); }
+.editor-source.is-readable-line-width .cm-content { max-width: var(--file-line-width); }
+.cm-editor .cm-line { padding: 0; }
+.cm-gutters { background: var(--background-primary) !important; border: 0 !important; color: var(--text-faint) !important; }
+.cm-activeLine { background: transparent !important; }
+.cm-activeLineGutter { background: transparent !important; }
+/* …but don't clobber lines that carry their own background (callout/code) */
+.cm-s-pluton .cm-line.cm-callout-line.cm-activeLine {
+  background: rgba(var(--callout-color, var(--callout-default)), 0.1) !important; }
+.cm-s-pluton .cm-line.lp-codeblock-bg.cm-activeLine {
+  background: var(--background-primary-alt) !important; }
+.cm-selectionBackground, .cm-editor ::selection { background: var(--text-selection) !important; }
+
+
+/* Two editors side by side: the focused pane is marked by its header. */
+.split-head .dirty-dot { color: var(--text-accent); }
+.pane.split-pane.is-focused > .split-head,
+.pane.main-pane.is-focused > .editor-head { box-shadow: inset 0 -2px 0 var(--text-accent); }

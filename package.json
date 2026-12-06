@@ -1,0 +1,41 @@
+{
+  "name": "pluton",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pluton — an offline-first, keyboard-driven knowledge base",
+  "workspaces": [
+    "packages/nova-core",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run build:core && concurrently -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm run build:core && npm --workspace web run build && npm --workspace server run build",
+    "start": "npm --workspace server run start",
+    "typecheck": "npm run build:core && npm --workspace server run typecheck && npm --workspace web run typecheck",
+    "build:core": "npm --workspace packages/nova-core run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && node e2e/prepare-browser.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sparticuz/chromium": "^158.0.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/pngjs": "^6.0.5",
+    "@types/supertest": "^6.0.2",
+    "concurrently": "^9.1.0",
+    "jsdom": "^31.0.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "supertest": "^7.0.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

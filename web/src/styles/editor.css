@@ -1,0 +1,142 @@
+/* ---- editor typography (cm-s-pluton, ) ---- */
+/* Live Preview block spacing: heading lines carry padding-top = --p-spacing (1rem) */
+.cm-s-pluton .cm-line.lp-header { line-height: var(--line-height-tight); padding-top: var(--p-spacing); }
+.cm-s-pluton .cm-scroller { font-family: var(--font-text); line-height: var(--line-height-normal); }
+.cm-s-pluton .lp-header-1 { font-size: var(--h1-size); font-weight: var(--h1-weight); letter-spacing: -0.015em; }
+.cm-s-pluton .lp-header-2 { font-size: var(--h2-size); font-weight: var(--h2-weight); letter-spacing: -0.011em; }
+.cm-s-pluton .lp-header-3 { font-size: var(--h3-size); font-weight: var(--h3-weight); letter-spacing: -0.008em; }
+.cm-s-pluton .lp-header-4 { font-size: var(--h4-size); font-weight: var(--h4-weight); letter-spacing: -0.005em; }
+.cm-s-pluton .lp-header-5 { font-size: var(--h5-size); font-weight: var(--h5-weight); letter-spacing: -0.002em; }
+.cm-s-pluton .lp-header-6 { font-size: var(--h6-size); font-weight: var(--h6-weight); }
+.cm-s-pluton .cm-strong { font-weight: calc(var(--font-weight) + var(--bold-modifier)); }
+.cm-s-pluton .cm-formatting-header { color: var(--text-faint); }
+.cm-s-pluton .cm-formatting { color: var(--text-faint); }
+.cm-s-pluton .cm-highlight { background: var(--text-highlight-bg); }
+.cm-s-pluton .cm-comment { color: var(--text-faint); }
+.cm-s-pluton .cm-math { color: var(--text-muted); font-style: italic; }
+.cm-s-pluton .cm-footref { color: var(--text-accent); font-size: var(--font-smallest); vertical-align: super; }
+.cm-s-pluton .cm-blockid { color: var(--text-faint); font-size: var(--font-smaller); }
+.cm-s-pluton .cm-url { color: var(--text-accent); text-decoration: underline; }
+/* Tag pill: bg accent@10%, radius 2em, padding 0.25em 0.65em (split begin/end halves) */
+.cm-s-pluton .cm-hashtag { background: var(--tag-bg); color: var(--text-accent); font-size: var(--font-smaller); }
+.cm-s-pluton .cm-hashtag-begin { border-radius: 2em 0 0 2em; padding: 0.25em 0 0.25em 0.65em; }
+.cm-s-pluton .cm-hashtag-end { border-radius: 0 2em 2em 0; padding: 0.25em 0.65em 0.25em 0; }
+/* Done tasks: line-through + muted (core CSS styles only x/X, ) */
+.cm-s-pluton .cm-line.lp-task-line[data-task="x"],
+.cm-s-pluton .cm-line.lp-task-line[data-task="X"] { text-decoration: line-through; color: var(--text-muted); }
+/* checkbox: size = font-text-size, radius 4px, checked = accent */
+.cm-s-pluton .cm-task-checkbox, .md-preview input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: var(--font-text-size); height: var(--font-text-size);
+  border: 1px solid var(--background-modifier-border-hover); border-radius: 4px;
+  background: var(--background-primary); position: relative; vertical-align: middle;
+  margin: 0 6px 2px 0; cursor: pointer; flex-shrink: 0;
+}
+.cm-s-pluton .cm-task-checkbox:checked, .md-preview input[type="checkbox"]:checked {
+  background: var(--interactive-accent); border-color: var(--interactive-accent);
+}
+.cm-s-pluton .cm-task-checkbox:checked::after, .md-preview input[type="checkbox"]:checked::after {
+  content: ''; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px;
+  border: solid var(--text-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+/* Math (KaTeX) */
+.cm-math-rendered.math-block { display: block; text-align: center; padding: 0.5em 0; }
+/* Code block: mono font on every code line; bg + inner padding only on fenced
+   blocks (lp-codeblock-bg) — indented code has no bg. */
+.cm-s-pluton .cm-line.lp-codeblock { font-family: var(--font-mono); font-size: var(--font-smaller); }
+.cm-s-pluton .cm-line.lp-codeblock-bg { background: var(--background-primary-alt); padding-left: 16px; padding-right: 16px; }
+.cm-s-pluton .cm-line.lp-codeblock-begin { border-radius: var(--radius-s) var(--radius-s) 0 0; padding-top: 8px; }
+.cm-s-pluton .cm-line.lp-codeblock-end { border-radius: 0 0 var(--radius-s) var(--radius-s); padding-bottom: 8px; }
+/* HR — keep within the normal line box (no extra margins) */
+.cm-s-pluton .cm-hr-widget { display: inline-block; width: 100%; vertical-align: middle; }
+.cm-s-pluton .cm-hr-widget hr { border: 0; border-top: 1px solid var(--background-modifier-border); margin: 0; }
+/* Code block language flair (top-right of the first line) */
+.cm-s-pluton .cm-line.lp-codeblock-begin[data-lang]::after {
+  content: attr(data-lang); float: right; color: var(--text-faint);
+  font-size: var(--font-ui-smaller); font-family: var(--font-ui); text-transform: capitalize;
+}
+/* Nested blockquote bars: one bar per level via layered gradients */
+.cm-s-pluton .cm-line.cm-blockquote[data-quote-depth="2"] {
+  padding-left: 48px;
+  background-image: linear-gradient(var(--interactive-accent), var(--interactive-accent));
+  background-repeat: no-repeat; background-size: 2px 100%; background-position: 22px 0;
+}
+.cm-s-pluton .cm-line.cm-blockquote[data-quote-depth="3"] {
+  padding-left: 72px;
+  background-image: linear-gradient(var(--interactive-accent), var(--interactive-accent)),
+    linear-gradient(var(--interactive-accent), var(--interactive-accent));
+  background-repeat: no-repeat; background-size: 2px 100%, 2px 100%; background-position: 22px 0, 46px 0;
+}
+/* List indentation guides (one per indent unit) — same mechanism as Pluton:
+   absolutely positioned 1px rule spanning the full line height, offset 0.85em. */
+.cm-s-pluton .cm-line { position: relative; }
+.cm-s-pluton .cm-indent { display: inline-block; }
+.cm-s-pluton .cm-indent::before {
+  content: '\200B'; display: block; width: 1px; color: transparent;
+  border-right: 1px solid rgba(var(--mono-rgb-100), 0.12);
+  position: absolute; top: 0; bottom: 0; margin-inline-start: 0.85em;
+}
+/* Note embed (transclusion). `white-space: normal` resets CodeMirror's pre-wrap,
+   which would otherwise turn the \n between rendered blocks into blank lines. */
+.cm-note-embed { position: relative; border-left: 2px solid var(--background-modifier-border);
+  padding: 4px 12px 4px 20px; margin: 4px 0; border-radius: 0; white-space: normal; }
+.cm-html-block, .cm-mermaid { white-space: normal; }
+.cm-note-embed .md-embed-title { font-size: var(--font-small); font-weight: 600;
+  color: var(--text-normal); line-height: var(--line-height-tight); margin-bottom: 2px; }
+.cm-note-embed .md-embed-content h1 { margin: 0.2em 0 0.3em; }
+.cm-note-embed .md-embed-content p { margin: 0.4em 0; }
+.cm-note-embed .md-embed-link { position: absolute; top: 6px; right: 8px; width: 16px; height: 16px;
+  color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity var(--transition); }
+.cm-note-embed:hover .md-embed-link { opacity: 1; }
+.cm-note-embed .md-embed-link svg { width: 16px; height: 16px; }
+.cm-note-embed .md-embed-content { max-height: 400px; overflow-y: auto; padding: 0; }
+.cm-note-embed .md-embed-content > :first-child { margin-top: 0; }
+/* Missing attachment / unresolved embed */
+.cm-embed-missing { display: inline-block; width: 100%; text-align: center; color: var(--text-muted);
+  background: var(--background-secondary); border-radius: var(--radius-s); padding: 12px; font-style: italic; }
+/* Mermaid */
+.cm-mermaid { text-align: center; padding: 8px 0; }
+.cm-mermaid.mod-error { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--font-smaller); }
+/* ```html "Render HTML" toggle (block widget around the code fence) */
+.cm-html-preview { white-space: normal; margin: 4px 0 8px; }
+/* When rendered, break out of the readable-line-width column to full editor width.
+   Content is centred on the scroller, so left:50% + translateX(-50%) re-centres a
+   scroller-width box (its px width is set in JS) regardless of column padding. */
+.cm-html-preview.is-rendered { position: relative; left: 50%; transform: translateX(-50%); }
+.cm-html-render-btn { font-family: var(--font-ui); font-size: var(--font-ui-smaller); line-height: 1;
+  padding: 5px 12px; border-radius: var(--radius-s); cursor: pointer; border: none;
+  background: var(--interactive-accent); color: var(--text-on-accent); }
+.cm-html-render-btn:hover { background: var(--interactive-accent-hover); }
+.cm-html-preview.is-rendered .cm-html-render-btn { margin-left: 32px; }
+.cm-html-render-frame { display: block; width: 100%; height: 80vh; margin-top: 8px;
+  border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s);
+  background: #fff; resize: vertical; overflow: auto; }
+/* Callout fold chevron */
+.cm-callout-fold { display: inline-flex; vertical-align: text-bottom; margin-left: 6px; cursor: pointer;
+  color: rgb(var(--callout-color, var(--callout-default))); transition: transform var(--transition); }
+.cm-callout-fold svg { width: 16px; height: 16px; }
+.cm-callout-fold.is-folded { transform: rotate(-90deg); }
+/* Callout (per-line rendering; colors via --callout-color RGB triplet) */
+.cm-s-pluton .cm-line.cm-callout-line { background: rgba(var(--callout-color, var(--callout-default)), 0.1);
+  mix-blend-mode: var(--highlight-mix-blend-mode); padding-left: 24px; padding-right: 12px; }
+.cm-s-pluton .cm-line.cm-callout-first { border-radius: var(--radius-s) var(--radius-s) 0 0; padding-top: 12px; }
+.cm-s-pluton .cm-line.cm-callout-last { border-radius: 0 0 var(--radius-s) var(--radius-s); padding-bottom: 12px; }
+.cm-s-pluton .cm-line.cm-callout-first.cm-callout-last { border-radius: var(--radius-s); }
+.cm-s-pluton .cm-callout-title { color: rgb(var(--callout-color, var(--callout-default))); font-weight: calc(var(--font-weight) + var(--bold-modifier)); }
+.cm-callout-icon { display: inline-flex; vertical-align: text-bottom; margin-right: 6px;
+  color: rgb(var(--callout-color, var(--callout-default))); }
+.cm-callout-icon svg { width: 16px; height: 16px; }
+
+/* ---- Reading mode = Live Preview readonly: hide editing affordances ---- */
+.is-reading-mode .cm-content { caret-color: transparent; }
+.is-reading-mode .cm-cell-edit,
+.is-reading-mode .cm-properties .prop-key,
+.is-reading-mode .cm-properties .prop-val-input,
+.is-reading-mode .cm-properties .prop-pill-text,
+.is-reading-mode .cm-properties .prop-input,
+.is-reading-mode .cm-properties .prop-checkbox { pointer-events: none; }
+.is-reading-mode .cm-table-addcol, .is-reading-mode .cm-table-addrow,
+.is-reading-mode .cm-col-handle, .is-reading-mode .cm-row-handle,
+.is-reading-mode .prop-del, .is-reading-mode .prop-pill-x,
+.is-reading-mode .prop-pill-add, .is-reading-mode .cm-props-add { display: none !important; }
+

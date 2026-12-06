@@ -1,0 +1,154 @@
+{
+  "graph": {
+    "nodes": [
+      {
+        "id": "Agent/Generated.md",
+        "label": "Generated",
+        "kind": "note",
+        "tags": [
+          "agent"
+        ]
+      },
+      {
+        "id": "Notes/Ideas.md",
+        "label": "Ideas",
+        "kind": "note",
+        "tags": [
+          "idea"
+        ]
+      },
+      {
+        "id": "Notes/Zettel.md",
+        "label": "Zettel",
+        "kind": "note",
+        "tags": [
+          "zettelkasten"
+        ]
+      },
+      {
+        "id": "Welcome.md",
+        "label": "Welcome",
+        "kind": "note",
+        "tags": [
+          "getting-started",
+          "welcome"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "Agent/Generated.md",
+        "target": "Welcome.md"
+      },
+      {
+        "source": "Notes/Ideas.md",
+        "target": "Welcome.md"
+      },
+      {
+        "source": "Notes/Zettel.md",
+        "target": "Welcome.md"
+      },
+      {
+        "source": "Welcome.md",
+        "target": "Notes/Ideas.md"
+      }
+    ]
+  },
+  "tags": [
+    {
+      "tag": "agent",
+      "count": 1
+    },
+    {
+      "tag": "idea",
+      "count": 1
+    },
+    {
+      "tag": "zettelkasten",
+      "count": 1
+    },
+    {
+      "tag": "getting-started",
+      "count": 1
+    },
+    {
+      "tag": "welcome",
+      "count": 1
+    }
+  ],
+  "backlinks": {
+    "Welcome.md": [
+      "Agent/Generated.md",
+      "Notes/Ideas.md",
+      "Notes/Zettel.md"
+    ],
+    "Notes/Ideas.md": [
+      "Welcome.md"
+    ],
+    "Notes/Zettel.md": []
+  },
+  "search": {
+    "graph": [
+      {
+        "path": "Notes/Ideas.md",
+        "tags": [
+          "idea"
+        ]
+      },
+      {
+        "path": "Welcome.md",
+        "tags": [
+          "getting-started",
+          "welcome"
+        ]
+      }
+    ],
+    "tag:idea": [
+      {
+        "path": "Notes/Ideas.md",
+        "tags": [
+          "idea"
+        ]
+      }
+    ],
+    "title:welcome": [
+      {
+        "path": "Welcome.md",
+        "tags": [
+          "getting-started",
+          "welcome"
+        ]
+      }
+    ],
+    "zettel": [
+      {
+        "path": "Notes/Zettel.md",
+        "tags": [
+          "zettelkasten"
+        ]
+      }
+    ]
+  },
+  "props": [
+    {
+      "key": "tags",
+      "type": "list",
+      "count": 2
+    },
+    {
+      "key": "title",
+      "type": "text",
+      "count": 1
+    },
+    {
+      "key": "aliases",
+      "type": "list",
+      "count": 0
+    },
+    {
+      "key": "cssclasses",
+      "type": "list",
+      "count": 0
+    }
+  ]
+}

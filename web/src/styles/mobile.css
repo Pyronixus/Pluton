@@ -1,0 +1,270 @@
+/* ====================================================================== */
+/* Mobile / responsive (phone, touch)                              */
+/* Sidebars become overlay drawers; workspace fills the screen.            */
+/* ====================================================================== */
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 55;
+  background: rgba(0, 0, 0, 0.42);
+  animation: fade-in 0.18s ease;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 768px) {
+  /* Single-column: only the workspace is in normal flow; drawers are fixed. */
+  .app.mobile { grid-template-columns: 1fr; }
+
+  /* --- Left drawer = ribbon strip + sidebar panel, slide in together --- */
+  .app.mobile .ribbon {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 60;
+    width: var(--ribbon-width);
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.22);
+  }
+  .app.mobile.drawer-left-open .ribbon { transform: translateX(0); }
+
+  .app.mobile .sidebar {
+    position: fixed; top: 0; bottom: 0; left: var(--ribbon-width); z-index: 60;
+    width: calc(min(86vw, 340px) - var(--ribbon-width));
+    padding-top: env(safe-area-inset-top);
+    transform: translateX(calc(-100% - var(--ribbon-width)));
+    transition: transform 0.22s ease;
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.22);
+  }
+  .app.mobile.drawer-left-open .sidebar { transform: translateX(0); }
+
+  /* --- Right drawer --- */
+  .app.mobile .right-sidebar {
+    position: fixed; top: 0; bottom: 0; right: 0; z-index: 60;
+    width: min(86vw, 340px);
+    padding-top: env(safe-area-inset-top);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    box-shadow: -2px 0 16px rgba(0, 0, 0, 0.22);
+  }
+  .app.mobile.drawer-right-open .right-sidebar { transform: translateX(0); }
+
+  /* Workspace fills the viewport; respect the notch at the top. */
+  .app.mobile .tab-bar {
+    height: calc(48px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  .tab-bar { height: 48px; }
+  .tab { max-width: 56vw; font-size: 14px; padding: 0 8px 0 12px; }
+  .tab .close { opacity: 1; width: 30px; height: 30px; }  /* no hover on touch */
+  .tab .title { font-size: 14px; }
+  .tab-new { width: 46px; }
+  .view-header { min-height: 46px; padding: 6px 8px; gap: 2px; }
+  .view-header .crumbs { display: none; }  /* the tab already shows the note name */
+  .tool-btn { width: 36px; height: 36px; }
+  .seg button { padding: 7px 11px; font-size: 13px; }
+  .nav-header { min-height: 48px; }
+  .nav-action, .vault-footer button { width: 36px; height: 36px; }
+  .vault-footer { padding: 10px calc(10px + env(safe-area-inset-left)); }
+
+  /* Bigger, finger-friendly file-tree rows. */
+  .tree-row { padding: 9px 8px; font-size: 15px; line-height: 1.4; }
+  .tree-row .twisty { width: 28px; height: 28px; }
+  .tree-row .twisty.leaf { width: 12px; }
+  .section-head { padding: 9px 6px; }
+
+  /* Tighter content margins so text uses the narrow screen. */
+  .app.mobile { --file-margins: 14px; }
+  .md-preview { padding: 18px 14px 40vh; }
+  .md-preview .preview-inner { max-width: 100%; }
+
+  /* The status bar would fight the mobile toolbar for the bottom edge. */
+  .app.mobile .status-bar { display: none; }
+
+  /* Leave room above the formatting toolbar for the last lines. */
+  .app.mobile .cm-content { padding-bottom: 50vh; }
+
+  /* Toast clears the bottom toolbar + home indicator. */
+  .app.mobile .toast { bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+  /* ---- The note "…" menu (and any context menu) must fit the screen. ---- */
+  /* It can be tall (rename/move/copy/export/version/share/delete…); cap it to
+     the viewport and let it scroll instead of running off the bottom edge.
+     (Hover submenus don't apply on touch, so clipping them here is harmless.) */
+  .context-menu {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .context-item { padding: 9px 12px; }  /* finger-friendly rows */
+
+  /* ---- Keep the note content fixed in the viewport — no sideways drift. ---- */
+  /* Long words wrap; genuinely wide blocks (code, tables, images) are capped or
+     scroll inside themselves, so the page itself never pans horizontally. */
+  .app.mobile .cm-host,
+  .app.mobile .md-preview { overflow-x: hidden; max-width: 100vw; }
+  .app.mobile .cm-content,
+  .app.mobile .md-preview .preview-inner,
+  .app.mobile .md-preview p,
+  .app.mobile .md-preview li,
+  .app.mobile .md-preview h1,
+  .app.mobile .md-preview .inline-title { overflow-wrap: anywhere; }
+  .app.mobile .md-preview img,
+  .app.mobile .md-preview pre,
+  .app.mobile .cm-content img { max-width: 100%; }
+  .app.mobile .md-preview table { display: block; overflow-x: auto; max-width: 100%; }
+  .app.mobile .prop-key { min-width: 92px; }
+  .app.mobile .properties .prop-row,
+  .app.mobile .cm-properties .prop-row { flex-wrap: wrap; }
+
+  /* ---- Full-screen modals so nothing is cut off at the right/bottom edge. ---- */
+  /* position:fixed pulls them out of the centered/padded modal backdrop. */
+  .settings-modal, .version-history {
+    position: fixed; inset: 0;
+    width: 100%; max-width: none; height: 100dvh; max-height: none;
+    border: 0; border-radius: 0;
+  }
+  /* Settings: nav becomes a horizontal scroll strip above the content. */
+  .settings-layout { flex-direction: column; min-height: 0; }
+  .settings-nav {
+    width: 100%; display: flex; gap: 4px; flex-shrink: 0;
+    overflow-x: auto; scrollbar-width: none;
+    border-right: 0; border-bottom: 1px solid var(--bg-modifier-border);
+    padding: 8px; padding-top: calc(8px + env(safe-area-inset-top));
+  }
+  .settings-nav::-webkit-scrollbar { display: none; }
+  .settings-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; }
+  .settings-content { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  /* Stack label over control so inputs/buttons get the full width. */
+  .setting-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .setting-row .control { width: 100%; flex-shrink: 1; }
+  .setting-row .control .text-input { width: 100% !important; box-sizing: border-box; }
+
+  /* Version history: stack the revision list above the diff preview. */
+  .vh-head { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .vh-body { flex-direction: column; }
+  .vh-list { width: 100%; max-height: 38%; border-right: 0;
+    border-bottom: 1px solid var(--bg-modifier-border); }
+
+  /* Share dialog spans the width too (its rows reuse .setting-row above). */
+  .share-dialog { width: 100%; max-width: calc(100vw - 24px); }
+}
+
+/* Mobile formatting toolbar (above the on-screen keyboard, Pluton-style). */
+.mobile-toolbar {
+  position: fixed; left: 0; right: 0; z-index: 50;
+  display: flex; gap: 2px; align-items: center;
+  overflow-x: auto; overflow-y: hidden;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--bg-modifier-border);
+  padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.mobile-toolbar::-webkit-scrollbar { display: none; }
+.mobile-toolbar button {
+  flex: 0 0 auto;
+  width: 42px; height: 40px;
+  border: 0; background: transparent; color: var(--text-muted);
+  border-radius: var(--radius-s);
+  display: grid; place-items: center; cursor: pointer;
+}
+.mobile-toolbar button:active { background: var(--bg-modifier-hover); color: var(--text-normal); }
+
+/* Desktop formatting toolbar — in-flow strip under the view header. */
+.format-toolbar {
+  display: flex; gap: 1px; align-items: center; flex-shrink: 0;
+  padding: 3px 10px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--bg-modifier-border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.format-toolbar::-webkit-scrollbar { display: none; }
+.format-toolbar button {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border: 0; background: transparent; color: var(--text-faint);
+  border-radius: var(--radius-s);
+  display: grid; place-items: center; cursor: pointer;
+  transition: var(--transition);
+}
+.format-toolbar button:hover { background: var(--bg-modifier-hover); color: var(--text-normal); }
+
+/* Graph "Find node" search (floating, top-left of the graph canvas) */
+.graph-node-search {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 240px;
+  padding: 5px 9px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color, var(--bg-modifier-border, #ddd));
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+}
+.graph-node-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-normal);
+}
+.graph-node-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color, var(--bg-modifier-border, #ddd));
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  padding: 4px;
+}
+.graph-node-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.graph-node-result:hover {
+  background: var(--bg-secondary, rgba(0, 0, 0, 0.05));
+}
+.gnr-label {
+  font-size: 13px;
+  color: var(--text-normal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.gnr-label.gnr-tag { color: #3aa757; }
+.gnr-label.gnr-unresolved { color: var(--text-faint); }
+.gnr-label.gnr-attachment { color: #e0a008; }
+.gnr-path {
+  font-size: 11px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.graph-node-empty {
+  padding: 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+

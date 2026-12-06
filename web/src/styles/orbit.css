@@ -1,0 +1,79 @@
+/* ---------- Orbit ---------- */
+.orbit-empty { padding: 12px; color: var(--text-faint); font-size: 12px; }
+.orbit-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; }
+.orbit-item:hover { background: var(--background-modifier-hover); }
+.orbit-main { flex: 1; min-width: 0; }
+.orbit-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--text-normal); }
+.orbit-reasons { color: var(--text-faint); font-size: 11px; }
+.orbit-link { font-size: 11px; padding: 2px 8px; }
+
+
+/* Pluton editor caret: high-contrast in both dark and light palettes. */
+
+/* ---- Step 4: Orbit on NOVA, health, automations, intelligence settings ---- */
+.orbit-list { list-style: none; margin: 0; padding: 0; }
+.orbit-item { align-items: flex-start; border-bottom: 1px solid var(--background-modifier-border); }
+.orbit-tabs, .wf-tabs { display: flex; gap: 2px; padding: 4px 8px; }
+.pl-tabs button { background: transparent; border: 0; color: var(--text-muted); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; }
+.pl-tabs button.active, .pl-tabs button[aria-selected="true"] { background: var(--bg-modifier-active, var(--background-modifier-hover)); color: var(--text-normal); }
+.orbit-meter { position: relative; height: 14px; margin: 3px 0; background: var(--background-modifier-hover); border-radius: 7px; overflow: hidden; }
+.orbit-meter > span { position: absolute; inset: 0 auto 0 0; background: var(--interactive-accent); opacity: .35; }
+.orbit-meter > small { position: relative; padding: 0 6px; font-size: 10px; line-height: 14px; color: var(--text-normal); }
+.orbit-why summary { cursor: pointer; color: var(--text-faint); font-size: 11px; }
+.orbit-why ul { margin: 2px 0 0 14px; padding: 0; color: var(--text-faint); font-size: 11px; }
+.orbit-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.orbit-actions .pl-btn { font-size: 11px; padding: 2px 8px; }
+.orbit-confirm { margin-top: 6px; padding: 8px; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: var(--background-secondary); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.orbit-confirm pre, .wf-diff { margin: 0; padding: 6px; border-radius: 6px; background: var(--background-primary); color: var(--text-normal); font-size: 11px; white-space: pre-wrap; overflow-x: auto; max-height: 160px; }
+.orbit-ai { margin: 4px 0 0; font-size: 12px; color: var(--text-muted); }
+.health-body, .wf-body { padding-bottom: 12px; }
+.health-summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.health-score { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 3px solid var(--text-faint); color: var(--text-normal); }
+.health-score.good { border-color: var(--color-green, #3fb950); }
+.health-score.mid { border-color: var(--color-yellow, #d29922); }
+.health-score.low { border-color: var(--color-red, #f85149); }
+.health-cats { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
+.health-cats .pl-chip.active { border-color: var(--interactive-accent); color: var(--text-normal); }
+.health-item { padding: 8px 12px; border-bottom: 1px solid var(--background-modifier-border); }
+.health-main { display: flex; gap: 8px; }
+.health-sev { font-size: 10px; margin-top: 3px; color: var(--text-faint); }
+.sev-error .health-sev { color: var(--color-red, #f85149); }
+.sev-warning .health-sev { color: var(--color-yellow, #d29922); }
+.health-note { cursor: pointer; font-weight: 600; color: var(--text-normal); }
+.health-msg { font-size: 12px; color: var(--text-muted); }
+.health-ignored, .health-more { margin: 8px 12px; }
+.wf-safety { padding: 6px 12px; margin: 0; }
+.wf-switch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wf-op { margin: 6px 0; font-size: 12px; }
+.wf-skip { color: var(--text-faint); }
+.wf-modal { width: min(640px, 94vw); max-height: 86vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.wf-form { display: flex; flex-direction: column; gap: 8px; }
+.wf-form h4 { margin: 8px 0 0; }
+.wf-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text-muted); }
+.wf-block { border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.wf-block-head { display: flex; gap: 6px; }
+.wf-block-head select { flex: 1; }
+.wf-json { min-height: 320px; font-family: var(--font-monospace, monospace); font-size: 12px; }
+.wf-json-small { font-family: var(--font-monospace, monospace); font-size: 11px; }
+.wf-errors { color: var(--text-error, var(--color-red, #f85149)); font-size: 12px; margin: 4px 0; padding-left: 16px; }
+.wf-footer { justify-content: flex-end; }
+.wf-scope { display: flex; gap: 16px; }
+.ribbon-badged { position: relative; }
+.ribbon-badge { position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--interactive-accent); color: #fff; font-size: 9px; line-height: 14px; text-align: center; padding: 0 3px; }
+.ai-settings { display: flex; flex-direction: column; gap: 10px; }
+.ai-provider { border: 1px solid var(--background-modifier-border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ai-feature { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; }
+.ai-consent small { flex-basis: 100%; color: var(--text-faint); }
+.pl-chip.warn { border-color: var(--color-yellow, #d29922); color: var(--color-yellow, #d29922); }
+.theme-aube .pl-chip.warn { color: var(--text-normal); } /* amber text fails contrast on the light theme; the border keeps the warning cue */
+.ai-journal { list-style: none; margin: 0; padding: 0; font-size: 11px; color: var(--text-muted); max-height: 180px; overflow: auto; }
+.ai-journal li { padding: 2px 0; border-bottom: 1px solid var(--background-modifier-border); }
+
+.orbit-reasons, .wf-safety, .orbit-why summary { color: var(--text-muted); }
+
+.wf-ver-list { max-height: 220px; overflow: auto; }
+.wf-ver-pick { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 2px 6px; border-radius: 6px; color: var(--text-normal); }
+.wf-ver-pick:hover { background: var(--bg-modifier-hover); }
+.wf-ver-pick:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.wf-ver-pick[aria-pressed="true"] { background: var(--bg-modifier-hover); box-shadow: inset 3px 0 0 var(--interactive-accent); }
+.wf-chg { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; font-size: 12px; }

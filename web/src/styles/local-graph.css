@@ -1,0 +1,32 @@
+/* Local graph (right sidebar): SVG neighbourhood of the active note. */
+.lg-panel { padding: 8px 10px 14px; overflow-y: auto; }
+.lg-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.lg-depth { display: flex; align-items: center; gap: 4px; }
+.lg-label { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); margin-right: 6px; }
+.lg-seg { min-width: 26px; padding: 2px 8px; border: 1px solid var(--bg-modifier-border); background: transparent; color: var(--text-muted);
+  border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+.lg-seg:hover, .lg-seg:focus-visible { color: var(--text-normal); background: var(--bg-modifier-hover); }
+.lg-seg.active { color: var(--text-normal); border-color: var(--text-accent); background: var(--bg-secondary); }
+.lg-legend { display: flex; flex-wrap: wrap; gap: 5px; }
+.lg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 6px; border: 1px solid var(--bg-modifier-border);
+  background: var(--bg-secondary); color: var(--text-muted); border-radius: 999px; font: inherit; font-size: 11.5px; cursor: pointer; }
+.lg-chip:hover, .lg-chip:focus-visible { color: var(--text-normal); }
+.lg-chip.off { opacity: .45; text-decoration: line-through; }
+.lg-svg { width: 100%; height: auto; max-height: 480px; display: block; }
+.lg-edge { transition: opacity .12s; }
+.lg-node { cursor: default; transition: opacity .12s; outline: none; }
+.lg-node[role="link"] { cursor: pointer; }
+.lg-node circle { fill: var(--bg-secondary); stroke: var(--text-muted); stroke-width: 1.5; }
+.lg-node.d0 circle { fill: var(--text-accent); stroke: var(--text-accent); }
+.lg-node.d2 circle, .lg-node.d3 circle { stroke: var(--text-faint); }
+.lg-node.unresolved circle { fill: transparent; stroke-dasharray: 3 2; stroke: var(--text-faint); }
+.lg-node[role="link"]:hover circle, .lg-node[role="link"]:focus-visible circle { stroke: var(--text-accent); stroke-width: 2.5; }
+.lg-node text { fill: var(--text-muted); font-size: 11px; pointer-events: none; paint-order: stroke; stroke: var(--bg-primary); stroke-width: 3px; stroke-linejoin: round; }
+.lg-node.d0 text { fill: var(--text-normal); font-weight: 600; }
+.lg-note { font-size: 11.5px; color: var(--text-faint); margin-top: 4px; }
+
+/* Global graph: relation filters / legend in the filter panel. */
+.gv-rel { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text-normal); cursor: pointer; }
+.gv-rel svg { flex: 0 0 auto; }
+.gv-rel-count { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
+.lg-hit { fill: transparent; stroke: none; pointer-events: all; }

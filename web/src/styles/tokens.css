@@ -1,0 +1,218 @@
+/* Pluton design tokens — glacial palette derived from the app icon.
+   .theme-pluton = dark (default) · .theme-aube = light. */
+:root {
+  --font-default: ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI',
+    Roboto, 'Inter', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  --font-monospace-default: ui-monospace, SFMono-Regular, 'Cascadia Mono', 'Roboto Mono',
+    'DejaVu Sans Mono', 'Liberation Mono', Menlo, Monaco, 'Consolas', 'Source Code Pro', monospace;
+  --font-ui: var(--font-default);
+  --font-text: var(--font-default);
+  --font-mono: var(--font-monospace-default);
+  --font-text-size: 16px;
+  --font-smallest: 0.8em;
+  --font-smaller: 0.875em;
+  --font-small: 0.933em;
+  --font-ui-smaller: 12px;
+  --font-ui-small: 13px;
+  --font-ui-medium: 15px;
+  --font-ui-large: 20px;
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.3;
+  --font-weight: 400;
+  --bold-modifier: 200;
+  --h1-size: 1.618em; --h2-size: 1.462em; --h3-size: 1.318em;
+  --h4-size: 1.188em; --h5-size: 1.076em; --h6-size: 1em;
+  --h1-weight: 700; --h2-weight: 600; --h3-weight: 600;
+  --h4-weight: 600; --h5-weight: 600; --h6-weight: 600;
+  --file-line-width: 700px;
+  --file-margins: 32px;
+  --p-spacing: 1rem;
+  --indent-size: 4;
+  --ribbon-width: 44px;
+  --sidebar-width: 252px;
+  --right-width: 300px;
+  --header-height: 40px;
+  --statusbar-height: 22px;
+  --radius: 6px;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --transition: 100ms ease-out;
+}
+
+/* Tokens shared by both themes */
+.theme-pluton, .theme-aube {
+  --pluton-edge: #396491;
+  --background-primary: var(--color-base-00);
+  --background-primary-alt: var(--color-base-10);
+  --background-secondary: var(--color-base-20);
+  --background-modifier-border: var(--color-base-30);
+  --background-modifier-border-hover: var(--color-base-35);
+  --background-modifier-border-focus: var(--pluton-edge);
+  --background-modifier-hover: rgba(var(--mono-rgb-100), 0.067);
+  --text-normal: var(--color-base-100);
+  --text-muted: var(--color-base-70);
+  --text-faint: var(--color-base-50);
+  --text-accent-hover: var(--color-accent-2);
+  --text-on-accent: #f4f9ff;
+  --text-highlight-bg: rgba(255, 208, 0, 0.4);
+  --interactive-accent-hover: var(--color-accent-1);
+
+  --callout-default: var(--color-blue-rgb);
+  --callout-summary: var(--color-cyan-rgb);
+  --callout-info: var(--color-blue-rgb);
+  --callout-todo: var(--color-blue-rgb);
+  --callout-important: var(--color-cyan-rgb);
+  --callout-tip: var(--color-cyan-rgb);
+  --callout-success: var(--color-green-rgb);
+  --callout-question: var(--color-orange-rgb);
+  --callout-warning: var(--color-orange-rgb);
+  --callout-fail: var(--color-red-rgb);
+  --callout-error: var(--color-red-rgb);
+  --callout-bug: var(--color-red-rgb);
+  --callout-example: var(--color-purple-rgb);
+  --callout-quote: 158, 158, 158;
+
+  --bg-primary: var(--background-primary);
+  --bg-primary-alt: var(--background-primary-alt);
+  --bg-secondary: var(--background-secondary);
+  --bg-secondary-alt: var(--background-secondary-alt);
+  --bg-modifier-border: var(--background-modifier-border);
+  --bg-modifier-border-focus: var(--background-modifier-border-focus);
+  --bg-modifier-hover: var(--background-modifier-hover);
+  --ribbon-bg: var(--background-secondary);
+  --header-bg: var(--background-secondary);
+  --tab-bg: var(--background-secondary);
+  --tab-active-bg: var(--background-primary);
+  --scrollbar: rgba(var(--mono-rgb-100), 0.14);
+}
+
+/* Pluton — deep glacial dark (default) */
+.theme-pluton {
+  --color-base-00: #05080f;
+  --color-base-05: #070c16;
+  --color-base-10: #0a111e;
+  --color-base-20: #0d1a2d;
+  --color-base-25: #111c32;
+  --color-base-30: #16253f;
+  --color-base-35: #223e63;
+  --color-base-40: #28456f;
+  --color-base-50: #4f7dae;
+  --color-base-60: #6f93bb;
+  --color-base-70: #8fa9c6;
+  --color-base-100: #d6e4f5;
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+  --highlight-mix-blend-mode: lighten;
+  color-scheme: dark;
+
+  --accent-h: 211;
+  --accent-s: 52%;
+  --accent-l: 59%;
+  --color-accent: #3d6893;
+  --color-accent-1: #6398cc;
+  --color-accent-2: #8ec2f5;
+
+  --color-red: #fb464c;     --color-red-rgb: 251, 70, 76;
+  --color-orange: #e9973f;  --color-orange-rgb: 233, 151, 63;
+  --color-yellow: #e0de71;  --color-yellow-rgb: 224, 222, 113;
+  --color-green: #44cf6e;   --color-green-rgb: 68, 207, 110;
+  --color-cyan: #8ec2f5;  --color-cyan-rgb: 142, 194, 245;
+  --color-blue: #6398cc;  --color-blue-rgb: 99, 152, 204;
+  --color-purple: #a882ff;  --color-purple-rgb: 168, 130, 255;
+  --color-pink: #fa99cd;    --color-pink-rgb: 250, 153, 205;
+
+  --background-secondary-alt: var(--color-base-30);
+  --background-modifier-hover: rgba(99, 152, 204, 0.09);
+  --background-modifier-form-field: var(--color-base-25);
+  --text-accent: var(--color-accent-1);
+  --text-selection: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.3);
+  --interactive-normal: var(--color-base-30);
+  --interactive-hover: var(--color-base-35);
+  --interactive-accent: var(--color-accent);
+  --bg-modifier-active: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.18);
+  --tag-bg: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.14);
+  --pluton-halo: rgba(99, 152, 204, 0.22);
+  --shadow: 0px 1.8px 7.3px rgba(0, 0, 0, 0.35), 0px 6.3px 24.7px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(57, 100, 145, 0.28), 0 0 40px rgba(61, 104, 147, 0.1);
+}
+
+/* Aube — glacial light */
+.theme-aube {
+  --color-base-00: #f7fafd;
+  --color-base-05: #f2f6fb;
+  --color-base-10: #eef3f9;
+  --color-base-20: #e6eef7;
+  --color-base-25: #dde8f3;
+  --color-base-30: #cfdcec;
+  --color-base-35: #bccde2;
+  --color-base-40: #8fa9c6;
+  --color-base-50: #5f7fa3;
+  --color-base-60: #4f6d92;
+  --color-base-70: #3a5578;
+  --color-base-100: #0d1a2d;
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 13, 26, 45;
+  --highlight-mix-blend-mode: darken;
+  color-scheme: light;
+
+  --accent-h: 211;
+  --accent-s: 50%;
+  --accent-l: 40%;
+  --color-accent: #28456f;
+  --color-accent-1: #396491;
+  --color-accent-2: #4d7aaa;
+
+  --color-red: #e93147;     --color-red-rgb: 233, 49, 71;
+  --color-orange: #ec7500;  --color-orange-rgb: 236, 117, 0;
+  --color-yellow: #e0ac00;  --color-yellow-rgb: 224, 172, 0;
+  --color-green: #08b94e;   --color-green-rgb: 8, 185, 78;
+  --color-cyan: #00bfbc;    --color-cyan-rgb: 0, 191, 188;
+  --color-blue: #2f6db0;  --color-blue-rgb: 47, 109, 176;
+  --color-purple: #7852ee;  --color-purple-rgb: 120, 82, 238;
+  --color-pink: #d53984;    --color-pink-rgb: 213, 57, 132;
+
+  --background-secondary-alt: var(--color-base-05);
+  --background-modifier-form-field: var(--color-base-00);
+  --text-accent: var(--color-accent);
+  --text-selection: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2);
+  --interactive-normal: var(--color-base-00);
+  --interactive-hover: var(--color-base-10);
+  --interactive-accent: var(--color-accent-1);
+  --bg-modifier-active: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.1);
+  --tag-bg: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.1);
+  --pluton-halo: rgba(57, 100, 145, 0.22);
+  --shadow: 0px 1.8px 7.3px rgba(13, 26, 45, 0.08), 0px 6.3px 24.7px rgba(13, 26, 45, 0.12), 0px 15px 30px rgba(13, 26, 45, 0.1);
+}
+
+::selection { background: var(--text-selection); }
+button:focus-visible, input:focus-visible, select:focus-visible, .text-input:focus {
+  outline: 1px solid var(--pluton-edge);
+  box-shadow: 0 0 0 3px var(--pluton-halo);
+}
+
+html, body, #root { height: 100%; margin: 0; }
+
+/* Relation families — one hue per meaning. Never the only cue: each also has its own stroke pattern
+   (see lib/relationStyle.ts) and a text label, so the graph stays readable without colour vision. */
+.theme-pluton {
+  --rel-hierarchy: #6cb2ff;
+  --rel-dependency: #f2a65a;
+  --rel-related: #5fd3a8;
+  --rel-evidence: #52cfe8;
+  --rel-conflict: #f2788a;
+  --rel-citation: #b79cff;
+  --rel-custom-1: #e6c36a; --rel-custom-2: #7fd88a; --rel-custom-3: #e58fd0;
+  --rel-custom-4: #8fb4ff; --rel-custom-5: #ffb38a; --rel-custom-6: #9ad6d0;
+  --rel-link: #7388a3;
+}
+.theme-aube {
+  --rel-hierarchy: #1f6fd1;
+  --rel-dependency: #c26a12;
+  --rel-related: #17876a;
+  --rel-evidence: #0f86a0;
+  --rel-conflict: #c93a56;
+  --rel-citation: #6a47d1;
+  --rel-custom-1: #a8820f; --rel-custom-2: #2f8a3c; --rel-custom-3: #b0408f;
+  --rel-custom-4: #3a5fc4; --rel-custom-5: #b5541f; --rel-custom-6: #2f8a84;
+  --rel-link: #6b7c93;
+}

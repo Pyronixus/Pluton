@@ -1,0 +1,5 @@
+.theme-dark .cm-editor .cm-content, [data-theme="pluton"] .cm-editor .cm-content { caret-color: #8bd5ff !important; }
+.cm-editor .cm-cursor, .cm-editor .cm-dropCursor { border-left: 2px solid #8bd5ff !important; }
+.cm-editor.cm-focused .cm-cursor { visibility: visible !important; }
+/* Pluton's own icon finish: rounded geometry and a restrained optical glow. */
+.pluton-icon { flex: 0 0 auto; stroke-linecap: round; stroke-linejoin: round; shape-rendering: geometricPrecision; }
