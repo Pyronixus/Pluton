@@ -18,6 +18,7 @@ data/
 *.bak
 .DS_Store
 server/public/
+server/sample-vault
 web/.vite/
 coverage/
 *.tsbuildinfo
