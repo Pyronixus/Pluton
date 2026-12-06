@@ -57,6 +57,26 @@ Visit `http://localhost:8787`. With an empty password variable, retrieve the one
 from the private container log. Compose mounts the vault at `/vault` and persists server state in
 the named `pluton-data` volume at `/data`. The default vault path is the bundled `sample-vault`.
 
+### GitHub Container Registry
+
+The GitHub Actions workflow builds the Docker image for pull requests but does not publish it.
+After the full CI job succeeds, pushes to `main` publish
+`ghcr.io/pyronixus/pluton:latest`, `:main` and a commit-specific `:sha-...` tag. Pushing a version tag
+such as `v1.2.3` publishes that version tag and its commit-specific tag. The image is an artifact to
+run on your own Docker host; GitHub Actions and GHCR do not run the Pluton server. You can also use
+**Actions → CI → Run workflow** on `main` to publish manually.
+
+Pull the latest image with:
+
+```sh
+docker pull ghcr.io/pyronixus/pluton:latest
+```
+
+The first published package may be private. To allow unauthenticated pulls, change its visibility
+to **Public** in the repository owner's GitHub Packages settings. Keep vault and `/data` storage
+persistent when running the image; see the Compose configuration above for the required mounts and
+security settings.
+
 To expose Pluton only to the local machine behind a TLS reverse proxy, set `HTTP_BIND=127.0.0.1`
 in Docker Compose or `HOST=127.0.0.1` for a direct install. Review `TRUST_PROXY` against the proxy
 topology. Do not expose a public deployment without TLS, authentication and protected persistent
