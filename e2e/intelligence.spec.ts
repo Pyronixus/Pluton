@@ -21,7 +21,7 @@ async function configureAi(page: Page, port: number, feature: string) {
   await page.locator('[data-testid="ai-master"]').click();
   await expect(page.locator('[data-testid="ai-master"]')).toBeChecked();
   const ollama = page.locator('[data-testid="ai-ollama"]');
-  await ollama.locator('input.pl-input').nth(0).fill(`http://127.0.0.1:${port}`);
+  await ollama.locator('input.pl-input').nth(0).fill(`http://localhost:${port}`);
   await ollama.locator('input.pl-input').nth(1).fill('tiny');
   await ollama.getByRole('button', { name: 'Save', exact: true }).click();
   await page.locator('[data-testid="ai-ollama-enabled"]').click();
@@ -266,7 +266,7 @@ test.describe('AI providers (optional, off by default)', () => {
         res.end(JSON.stringify({ message: { content: chat.content } }));
       });
     });
-    await new Promise<void>((r) => mock.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => mock.listen(0, 'localhost', r));
     port = (mock.address() as AddressInfo).port;
   });
   test.afterEach(() => new Promise<void>((r) => mock.close(() => r())));
@@ -298,7 +298,7 @@ test.describe('AI providers (optional, off by default)', () => {
     await page.locator('[data-testid="ai-master"]').click();
     await expect(page.locator('[data-testid="ai-master"]')).toBeChecked();
     const ollama = page.locator('[data-testid="ai-ollama"]');
-    await ollama.locator('input.pl-input').nth(0).fill(`http://127.0.0.1:${port}`);
+    await ollama.locator('input.pl-input').nth(0).fill(`http://localhost:${port}`);
     await ollama.locator('input.pl-input').nth(1).fill('tiny');
     await ollama.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('[data-testid="ai-ollama-enabled"]').click();
@@ -330,7 +330,7 @@ test.describe('AI providers (optional, off by default)', () => {
     await page.request.put(`${app.url}/api/intel/ai/config`, {
       data: {
         enabled: true,
-        providers: { ollama: { enabled: true, model: 'c9-model', baseUrl: `http://127.0.0.1:${port}` } },
+        providers: { ollama: { enabled: true, model: 'c9-model', baseUrl: `http://localhost:${port}` } },
         features: { 'suggest.explain': { provider: 'ollama' } },
       },
     });
@@ -382,7 +382,7 @@ test.describe('AI providers (optional, off by default)', () => {
     await openNote(page, 'Quantum.md');
     await openRightPanel(page, 'Orbit');
     await expect(page.locator('[data-testid="orbit-rerank"]')).toHaveCount(0); // off by default
-    await page.request.put(`${app.url}/api/intel/ai/config`, { data: { enabled: true, providers: { ollama: { enabled: true, baseUrl: `http://127.0.0.1:${port}`, embedModel: 'e' } }, features: { 'suggest.embeddings': { provider: 'ollama' } } } });
+    await page.request.put(`${app.url}/api/intel/ai/config`, { data: { enabled: true, providers: { ollama: { enabled: true, baseUrl: `http://localhost:${port}`, embedModel: 'e' } }, features: { 'suggest.embeddings': { provider: 'ollama' } } } });
     await openRightPanel(page, 'Backlinks'); // leave and come back: Orbit reloads the AI config on mount
     await openRightPanel(page, 'Orbit');
     await page.locator('[data-testid="orbit-rerank"]').click();

@@ -42,7 +42,7 @@ export interface App {
 async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const s = createServer();
-    s.listen(0, '127.0.0.1', () => {
+    s.listen(0, 'localhost', () => {
       const { port } = s.address() as { port: number };
       s.close(() => resolve(port));
     });
@@ -80,13 +80,13 @@ export const test = base.extend<{ vaultFiles: Record<string, string>; app: App }
     for (const [rel, c] of Object.entries(vaultFiles)) write(rel, c);
 
     const port = await freePort();
-    const url = `http://127.0.0.1:${port}`;
+    const url = `http://localhost:${port}`;
     let proc: ChildProcess | null = null;
     let output = '';
     const start = async () => {
       output = '';
       proc = spawn(process.execPath, [path.join(ROOT, 'server/dist/index.js')], {
-        env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA_DIR: data, VAULT_PATH: vault, NODE_ENV: 'test', PLUTON_PASSWORD: '' },
+        env: { ...process.env, PORT: String(port), HOST: 'localhost', DATA_DIR: data, VAULT_PATH: vault, NODE_ENV: 'test', PLUTON_PASSWORD: '' },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       });
       proc.stdout?.on('data', (d) => (output += d));

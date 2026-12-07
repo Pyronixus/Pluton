@@ -64,7 +64,7 @@ describe('AI providers', () => {
     const r = await req.post('/ai/explain').send({ ...EXPLAIN, lang: 'fr' });
     expect(r.status).toBe(200);
     expect(r.body.text).toContain('qubits');
-    expect(calls[0].url).toBe('http://127.0.0.1:11434/api/chat');
+    expect(calls[0].url).toBe('http://localhost:11434/api/chat');
     const sent = JSON.parse(calls[0].init.body);
     expect(sent.messages[0].content).toContain('French');
     expect(sent.messages[1].content).toContain('SECRET-TEXT');
@@ -163,7 +163,7 @@ describe('AI providers', () => {
     const { req, calls } = await setup();
     await req.put('/ai/config').send({
       enabled: true,
-      providers: { ollama: { enabled: true, model: 'llama-c9', baseUrl: 'http://127.0.0.1:11434' } },
+      providers: { ollama: { enabled: true, model: 'llama-c9', baseUrl: 'http://localhost:11434' } },
       features: { 'suggest.explain': { provider: 'ollama' } },
     });
     await req.post('/ai/explain').send(EXPLAIN);

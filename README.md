@@ -105,7 +105,7 @@ Docker (`.env`, read by `docker-compose.yml`):
 | Var | Default | Description |
 |---|---|---|
 | `VAULT_HOST_PATH` | `./sample-vault` | Host folder mounted at `/vault` |
-| `HTTP_BIND` / `HTTP_PORT` | `0.0.0.0` / `8787` | Published interface and port |
+| `HTTP_BIND` / `HTTP_PORT` | `localhost` / `8787` | Published interface and port |
 | `PLUTON_PASSWORD` | – | Login/recovery password (no first-run setup step when set) |
 | `PLUTON_WATCH` | `auto` | File watching: `auto` or `polling` |
 | `TRUST_PROXY` | `true` | Proxy trust for HTTPS cookie detection |
@@ -115,7 +115,7 @@ Server (for direct `npm start` deployments; Docker sets its own paths):
 | Var | Default | Description |
 |---|---|---|
 | `PORT` | `8787` | HTTP port |
-| `HOST` | `0.0.0.0` | Server bind address |
+| `HOST` | `localhost` | Server bind address |
 | `VAULT_PATH` | `./sample-vault` | Notes folder |
 | `DATA_DIR` | `./data` | `settings.json` and index |
 | `ALLOWED_ROOTS` | – | Roots the vault picker may browse |
@@ -130,8 +130,8 @@ Provider credentials are stored separately in `data/ai-secrets.json`; AI journal
 are also in `data/`. Per-vault metadata (e.g. property types) lives in `<vault>/.pluton/`.
 Back up both the vault and `DATA_DIR`; see [operations](docs/OPERATIONS.md#backup-and-restore).
 
-Behind a reverse proxy, bind to loopback (`HTTP_BIND=127.0.0.1` in Docker Compose or
-`HOST=127.0.0.1` for a direct install) and terminate TLS in front of `http://127.0.0.1:8787`.
+Behind a reverse proxy, bind to loopback (`HTTP_BIND=localhost` in Docker Compose or
+`HOST=localhost` for a direct install) and terminate TLS in front of `http://localhost:8787`.
 For large vaults raise `fs.inotify.max_user_watches` (e.g. `524288`) instead of using polling.
 
 ## Themes

@@ -56,7 +56,7 @@ function resolveTrustProxy(): boolean | number | string {
 
 export const config: RuntimeConfig = {
   port: Number(process.env.PORT ?? 8787),
-  host: process.env.HOST ?? '0.0.0.0',
+  host: process.env.HOST ?? 'localhost',
   dataDir: path.resolve(process.env.DATA_DIR ?? './data'),
   defaultVaultPath: path.resolve(process.env.VAULT_PATH ?? './sample-vault'),
   allowedRoots: resolveRoots(),

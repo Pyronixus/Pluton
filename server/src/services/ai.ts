@@ -55,7 +55,7 @@ export function defaultAiConfig(): AiConfig {
     version: 1,
     enabled: false,
     providers: {
-      ollama: { enabled: false, baseUrl: 'http://127.0.0.1:11434', model: '', embedModel: '' },
+      ollama: { enabled: false, baseUrl: 'http://localhost:11434', model: '', embedModel: '' },
       openai: { enabled: false, baseUrl: 'https://api.openai.com/v1', model: '', embedModel: '' },
     },
     features: Object.fromEntries(AI_FEATURES.map((f) => [f, { provider: null }])) as AiConfig['features'],

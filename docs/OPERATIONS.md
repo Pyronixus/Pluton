@@ -77,8 +77,8 @@ to **Public** in the repository owner's GitHub Packages settings. Keep vault and
 persistent when running the image; see the Compose configuration above for the required mounts and
 security settings.
 
-To expose Pluton only to the local machine behind a TLS reverse proxy, set `HTTP_BIND=127.0.0.1`
-in Docker Compose or `HOST=127.0.0.1` for a direct install. Review `TRUST_PROXY` against the proxy
+To expose Pluton only to the local machine behind a TLS reverse proxy, set `HTTP_BIND=localhost`
+in Docker Compose or `HOST=localhost` for a direct install. Review `TRUST_PROXY` against the proxy
 topology. Do not expose a public deployment without TLS, authentication and protected persistent
 storage.
 
@@ -87,7 +87,7 @@ storage.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8787` | Server HTTP port |
-| `HOST` | `0.0.0.0` | Server bind address |
+| `HOST` | `localhost` | Server bind address |
 | `VAULT_PATH` | `./sample-vault` | Direct-install vault path |
 | `DATA_DIR` | `./data` | Persistent server settings and state |
 | `ALLOWED_ROOTS` | unset | Comma-separated roots the folder picker may browse |

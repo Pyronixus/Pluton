@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
     ports:
       # ${HTTP_PORT:-8787} on the host → 8787 in the container.
-      # Set HTTP_BIND=127.0.0.1 in .env to expose only to localhost (reverse proxy).
-      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8787}:8787"
+      # Set HTTP_BIND=localhost in .env to expose only to localhost (reverse proxy).
+      - "${HTTP_BIND:-localhost}:${HTTP_PORT:-8787}:8787"
     environment:
       # Login password. If empty, first run needs the setup token shown by `docker compose logs pluton`
       PLUTON_PASSWORD: ${PLUTON_PASSWORD:-}
