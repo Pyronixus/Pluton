@@ -22,7 +22,7 @@ Order: full path → partial path (suffix) → note name → frontmatter alias. 
 Ambiguous names resolve deterministically: shortest path, then alphabetical.
 
 ### Tags
-Unicode letters/digits/marks, `_`, `-` and nested `/` (`#économie`, `#projet/2026`). A number alone (`#2024`) is not a tag.
+Unicode letters/digits/marks, `_`, `-` and nested `/` (`#economy`, `#project/2026`). A number alone (`#2024`) is not a tag.
 
 ## Typed relations (frontmatter only)
 The **frontmatter key is the relation type**; the value holds quoted wikilinks:

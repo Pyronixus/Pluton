@@ -1,5 +1,43 @@
 # Pluton preparation report
 
+## 2026-12-07 - Product Excellence Sprint
+
+### Status and changes
+
+- Target repository checked under `Documents/code/React/Pluton`: local branch present and initial working tree clean. Work was performed only in this copy.
+- Added deferred loading for GraphView, TableView, and CanvasView with an accessible, translated loading state. Mermaid and KaTeX were already deferred; PixiJS was already loaded when the graph opened.
+- Quick Capture is translated across all six languages. The “Link source note” keyboard option adds an optional wikilink to the captured entry; the draft is cleared only after confirmed local persistence.
+- Atomic IndexedDB conflict resolution: if an edit arrives while the conflict is being sent, the remote copy remains at its original path and the newest local version is transferred to the conflict copy, then synchronized separately. Modification stamps continue to increase even when two writes occur in the same millisecond.
+- Server writes now invalidate the mtime cache immediately so the next tree detects a remote modification without waiting for a watcher.
+- Reading a missing note path now returns a generic 404 after safe resolution instead of allowing ENOENT to become a 500.
+- Atomic settings writes include bounded retries for transient Windows EPERM/EACCES/EBUSY locks.
+- Added `npm run check:i18n`, which checks missing/extra keys and `{…}` variables across all six catalogs. Result: 335 aligned keys.
+
+### Sprint verification
+
+| Check | Result |
+|---|---|
+| `npm ci` | Passed; 870 packages added. npm audit reports four known moderate vulnerabilities; no automatic fix was applied. |
+| `npm run check:i18n` | Passed: 335 keys aligned across six languages. |
+| `npm run typecheck` | Passed for NOVA, server, and web. |
+| `npm test` | Passed: 306 tests across 23 files. |
+| `npm run build` | Passed. The two specialized-chunk warning remains below. |
+| E2E source-link capture | Passed in Chrome against a temporary synthetic vault. |
+| E2E global graph | Passed after deferred loading against a synthetic vault. |
+| E2E concurrent conflict | Passed: the remote remains at the original, the local copy contains both edits, and synchronization succeeds. |
+| E2E local graph | Passed against a synthetic vault. |
+| `git diff --check` | Passed; no remote change or publication. |
+
+The entry chunk decreased from 581.29 KB (176.57 KB gzip) to 473.77 KB (144.02 KB gzip) in the pre/post-sprint builds. The build still reports the CodeMirror (1.58 MB) and ELK (1.50 MB) chunks; no real or comparative startup benchmark was performed. NOVA, Orbit, backups, and synchronization outside conflict resolution were not redesigned.
+
+### Remaining limitations
+
+- Historical screens still use the legacy i18n bridge in some places; the complete interface-string migration has not been completed.
+- Backup restores and GitHub Actions remain unverified locally, as noted in the previous preparation report.
+- Moderate npm advisories from the Workbox toolchain remain to be reviewed; no risky update or override was applied.
+- Playwright E2E scenarios for capture, concurrent conflicts, and graphs were executed; the complete E2E suite was not.
+- No GitHub change, commit, push, release, migration, or user-vault test was performed.
+
 Last verification: 2026-12-06, Windows, Node.js 22.23.2, npm 10.9.8.
 
 ## General state

@@ -128,6 +128,40 @@ test.describe('two editors side by side', () => {
     await expectDisk(app, 'B.md', (s) => s.includes('OFF-B'), 40_000);
   });
 
+  test('a conflict preserves both the remote version and a newer local edit made while the copy is syncing', async ({ app }) => {
+    const { page } = app;
+    await openNote(page, 'A.md');
+    await page.context().setOffline(true);
+    await typeAtEnd(page, 'main', ' LOCAL-FIRST');
+    await page.waitForTimeout(1300); // local autosave has reached IndexedDB
+    expect(app.read('A.md')).toBe('alpha base');
+    await app.writeRemote('A.md', 'REMOTE-EDIT');
+    expect(app.read('A.md')).toBe('REMOTE-EDIT');
+
+    await page.route('**/api/files/content', async (route) => {
+      let path = '';
+      try { path = JSON.parse(route.request().postData() ?? '{}').path ?? ''; } catch { /* non-JSON request */ }
+      if (route.request().method() === 'PUT' && path.includes('(conflict ')) {
+        await new Promise((resolve) => setTimeout(resolve, 2200));
+      }
+      await route.continue();
+    });
+    const copying = page.waitForRequest((request) => {
+      if (request.method() !== 'PUT') return false;
+      try { return String(JSON.parse(request.postData() ?? '{}').path ?? '').includes('(conflict '); }
+      catch { return false; }
+    }, { timeout: 20_000 });
+    await page.context().setOffline(false);
+    await copying;
+    await typeAtEnd(page, 'main', ' LOCAL-LATEST');
+    await page.waitForTimeout(1100); // persist the newer edit before the conflict copy finishes
+
+    const date = new Date().toISOString().slice(0, 10);
+    const copy = `A (conflict ${date}).md`;
+    await expectDisk(app, 'A.md', (content) => content === 'REMOTE-EDIT', 20_000);
+    await expectDisk(app, copy, (content) => content.includes('LOCAL-FIRST') && content.includes('LOCAL-LATEST'), 20_000);
+  });
+
   test('the side editor reopens with its note after a page reload (edits were saved)', async ({ app }) => {
     const { page } = app;
     await openNote(page, 'A.md');

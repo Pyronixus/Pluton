@@ -8,6 +8,7 @@ import {
   listOps,
   putNote,
   putNoteIfClean,
+  resolveWriteConflict,
   type OutboxOp,
 } from './idb';
 import { canTry, markDown, markUp, resetBreaker, useNet } from './net';
@@ -78,7 +79,15 @@ async function runWrite(op: Extract<OutboxOp, { type: 'write' }>, serverMtimes: 
       const copy = conflictPath(op.path, serverMtimes);
       await remote.write(copy, note.content);
       serverMtimes.set(copy, Date.now());
-      await putNote({
+      const serverHash = hashText(serverText);
+      const resolution = await resolveWriteConflict(op.id!, op.path, note.updated, {
+        path: op.path,
+        content: serverText,
+        mtime: serverMtime,
+        baseHash: serverHash,
+        updated: Date.now(),
+        pending: false,
+      }, {
         path: copy,
         content: note.content,
         mtime: 0,
@@ -86,19 +95,11 @@ async function runWrite(op: Extract<OutboxOp, { type: 'write' }>, serverMtimes: 
         updated: Date.now(),
         pending: false,
       });
-      await putNote({
-        path: op.path,
-        content: serverText,
-        mtime: serverMtime,
-        baseHash: hashText(serverText),
-        updated: Date.now(),
-        pending: false,
-      });
-      if (op.id !== undefined) await deleteOp(op.id);
-      indexUpsert(copy, note.content);
-      indexUpsert(op.path, serverText);
+      const savedCopy = await getNote(copy);
+      if (savedCopy) indexUpsert(copy, savedCopy.content);
+      if (resolution !== 'removed') indexUpsert(op.path, serverText);
       emit({ type: 'conflict', path: op.path, copy });
-      return true;
+      return resolution !== 'removed';
     }
   }
   await remote.write(op.path, note.content);

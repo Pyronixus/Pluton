@@ -1,5 +1,15 @@
 /** English is the source catalog: its keys define the `MessageKey` type every other locale must satisfy. */
 export const en = {
+  // Quick capture
+  'capture.placeholder': 'Capture an idea, a link, a note…',
+  'capture.inbox': 'Inbox',
+  'capture.today': "Today's note",
+  'capture.saveHint': 'save · Esc close',
+  'capture.action': 'Capture',
+  'capture.source': 'Link source note',
+  'capture.saved': 'Captured → {path}',
+  'capture.failed': 'Capture failed — your text is kept as a draft',
+  'view.loading': 'Loading view',
   // Relations panel
   'rel.tab': 'Relations',
   'rel.noNote': 'Open a note to see its relations.',

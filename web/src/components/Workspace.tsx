@@ -1,12 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { useStore, GRAPH_PATH, TABLE_PATH, isViewPath, type ContextMenuItem } from '../lib/store';
 import { useT } from '../lib/i18n';
-import TableView from './TableView';
 import { api } from '../lib/api';
 import Editor from './Editor';
 import Preview from './Preview';
 import { SplitEditor } from './Editor';
-import GraphView from './GraphView';
-import CanvasView from './CanvasView';
 import FolderView from './FolderView';
 import { isFolderPath } from '../lib/tree';
 import Icon from './Icon';
@@ -18,6 +16,15 @@ import { triggerAddProperty } from '../lib/livePreview';
 import { pathToUrl } from '../lib/urlsync';
 import { VIDEO_EXT_RE, AUDIO_EXT_RE } from '../lib/media';
 
+const TableView = lazy(() => import('./TableView'));
+const GraphView = lazy(() => import('./GraphView'));
+const CanvasView = lazy(() => import('./CanvasView'));
+
+function ViewLoading() {
+  const tr = useT();
+  return <div className="view-loading" role="status" aria-label={tr('view.loading')}><span /></div>;
+}
+
 function EditorPane() {
   const activePath = useStore((s) => s.activePath);
   const viewMode = useStore((s) => s.viewMode);
@@ -28,7 +35,7 @@ function EditorPane() {
   const isAudio = activePath ? AUDIO_EXT_RE.test(activePath) : false;
 
   if (activePath && isCanvas) {
-    return <CanvasView />;
+    return <Suspense fallback={<ViewLoading />}><CanvasView /></Suspense>;
   }
   if (activePath && isImage) {
     return (
@@ -424,12 +431,12 @@ export default function Workspace() {
         )}
         {activePath === GRAPH_PATH && (
           <div className="pane main-pane">
-            <GraphView />
+            <Suspense fallback={<ViewLoading />}><GraphView /></Suspense>
           </div>
         )}
         {activePath === TABLE_PATH && (
           <div className="pane main-pane">
-            <TableView />
+            <Suspense fallback={<ViewLoading />}><TableView /></Suspense>
           </div>
         )}
         {activePath && !isViewPath(activePath) && activeIsFolder && (

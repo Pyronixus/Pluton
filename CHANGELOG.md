@@ -4,6 +4,9 @@ All notable changes to Pluton will be documented in this file.
 
 ## Unreleased (package version 1.0.0)
 
+- Quick Capture: complete translation across all six languages and an optional source-note wikilink. The draft is saved locally before it is cleared. Fixed missing-file (404) reads and capturing a new Inbox note.
+- Offline reliability: atomic synchronization conflict resolution preserves the remote copy and moves any concurrent local edit into the conflict copy. Modification stamps are strictly increasing, and the server mtime cache is invalidated after writes. Added bounded retries for atomic settings renames on Windows.
+- Performance: GraphView, TableView and CanvasView load on demand with accessible, localized loading states. Added `npm run check:i18n` to validate all six catalogs.
 - Self-hosted Markdown vault with an IndexedDB cache, background synchronization, offline editing and conflict copies.
 - Progressive Web App, keyboard-driven editor, command palette, canvases, graph, table, tags, backlinks and full-text search.
 - NOVA shared knowledge core for Markdown parsing, search, relations, graph, health diagnostics and suggestions.

@@ -1,6 +1,15 @@
 import type { MessageKey } from './en';
 
 export const de: Record<MessageKey, string> = {
+  'capture.placeholder': 'Idee, Link oder Notiz festhalten…',
+  'capture.inbox': 'Posteingang',
+  'capture.today': 'Heutige Notiz',
+  'capture.saveHint': 'speichern · Esc schließt',
+  'capture.action': 'Festhalten',
+  'capture.source': 'Quellnotiz verknüpfen',
+  'capture.saved': 'Gespeichert in {path}',
+  'capture.failed': 'Speichern fehlgeschlagen — der Text bleibt als Entwurf erhalten',
+  'view.loading': 'Ansicht wird geladen',
   'rel.tab': 'Beziehungen',
   'rel.noNote': 'Öffne eine Notiz, um ihre Beziehungen zu sehen.',
   'rel.declared': 'In dieser Notiz angegeben',

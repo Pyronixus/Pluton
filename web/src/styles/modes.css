@@ -8,13 +8,19 @@
 .app.focus-mode .cm-content { max-width: 760px; margin-inline: auto; }
 
 /* ---------- Quick capture & shortcut help ---------- */
-.capture-modal { width: 560px; }
+.capture-modal { width: min(560px, calc(100vw - 24px)); }
 .capture-input { width: 100%; padding: 16px; font: inherit; font-size: 15px; line-height: 1.5; resize: none;
   background: transparent; border: 0; color: var(--text-normal); outline: none; }
 .capture-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--bg-modifier-border); }
 .capture-bar .spacer { flex: 1; }
 .capture-bar button.active { color: var(--text-accent); border-color: var(--background-modifier-border-focus); }
 .capture-hint { color: var(--text-faint); font-size: 11px; }
+@media (max-width: 520px) {
+  .capture-bar { flex-wrap: wrap; }
+  .capture-bar .spacer { display: none; }
+  .capture-hint { flex: 1 1 100%; order: 2; }
+  .capture-bar button { min-height: 34px; }
+}
 .help-modal { width: 560px; }
 .help-list { padding-bottom: 10px; }
 .help-group { padding: 10px 12px 4px; color: var(--text-faint); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
@@ -22,4 +28,7 @@
 .help-keys { display: flex; gap: 6px; }
 .help-keys kbd { padding: 1px 6px; border: 1px solid var(--bg-modifier-border); border-radius: 4px;
   background: var(--bg-secondary); color: var(--text-muted); font: inherit; font-size: 11px; }
+.view-loading { min-height: 100%; display: grid; place-items: center; color: var(--text-faint); }
+.view-loading > span { width: 18px; height: 18px; border: 2px solid var(--bg-modifier-border); border-top-color: var(--text-accent);
+  border-radius: 50%; animation: spin 700ms linear infinite; }
 

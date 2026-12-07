@@ -97,6 +97,19 @@ test.describe('existing behaviour (regression net)', () => {
     await setLanguage(page, '');
   });
 
+  test('quick capture can keep a wikilink to the note where the idea came from', async ({ app }) => {
+    const { page } = app;
+    await openNote(page, 'Project.md');
+    await page.keyboard.press('Control+Shift+K');
+    const dialog = page.locator('.modal-bg [role="dialog"]');
+    await expect(dialog).toBeVisible();
+    await page.locator('.capture-input').fill('Review this later');
+    await page.getByRole('button', { name: 'Link source note' }).click();
+    await page.getByRole('button', { name: 'Capture', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expectDisk(app, 'Inbox.md', (content) => content.includes('Review this later') && content.includes('[[Project]]'));
+  });
+
   test('dialogs: Escape closes them, focus is trapped inside and returns to the opener', async ({ app }) => {
     const { page } = app;
     const settings = page.locator('.ribbon > button').last();

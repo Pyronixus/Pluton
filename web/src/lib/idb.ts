@@ -96,7 +96,9 @@ export async function saveNoteLocal(path: string, content: string): Promise<numb
     content,
     mtime: prev?.mtime ?? 0,
     baseHash: prev?.baseHash ?? '',
-    updated: Date.now(),
+    // Keep this stamp strictly increasing so an in-flight save cannot mistake a newer
+    // same-millisecond edit for the snapshot it started with.
+    updated: Math.max(Date.now(), (prev?.updated ?? 0) + 1),
     pending: true,
   });
   const ops = await tx.objectStore('outbox').index('byPath').getAll(path);
@@ -104,6 +106,46 @@ export async function saveNoteLocal(path: string, content: string): Promise<numb
   const n = await tx.objectStore('outbox').count();
   await tx.done;
   return n;
+}
+
+/**
+ * Atomically reconcile an outbox write that found a remote conflict. Preserve a newer
+ * local edit at the original path and leave its queued write in place for the next pass.
+ */
+export async function resolveWriteConflict(
+  opId: number,
+  path: string,
+  sentUpdated: number,
+  serverCopy: NoteRecord,
+  conflictCopy: NoteRecord,
+): Promise<'resolved' | 'newer-copied' | 'removed'> {
+  const d = await db();
+  const tx = d.transaction(['notes', 'outbox'], 'readwrite');
+  const notes = tx.objectStore('notes');
+  const current = await notes.get(path);
+  await notes.put(conflictCopy);
+  if (!current) {
+    await tx.objectStore('outbox').delete(opId);
+    await tx.done;
+    return 'removed';
+  }
+  if (current.updated === sentUpdated) {
+    await notes.put(serverCopy);
+    await tx.objectStore('outbox').delete(opId);
+    await tx.done;
+    return 'resolved';
+  }
+  // Keep the remote version at the original path. Move the newer local snapshot to
+  // the conflict note and queue that path so edits made while the first copy was in
+  // flight replace its older snapshot without overwriting the remote version.
+  await notes.put({ ...conflictCopy, content: current.content, updated: current.updated, pending: true });
+  const outbox = tx.objectStore('outbox');
+  const queued = await outbox.index('byPath').getAll(conflictCopy.path);
+  if (!queued.some((op) => op.type === 'write')) await outbox.add({ type: 'write', path: conflictCopy.path });
+  await notes.put(serverCopy);
+  await outbox.delete(opId);
+  await tx.done;
+  return 'newer-copied';
 }
 
 /** Move note records (and queued write ops) from `from` (file or folder) to `to`. */

@@ -17,6 +17,8 @@ export interface App {
   read: (rel: string) => string;
   exists: (rel: string) => boolean;
   write: (rel: string, content: string) => void;
+  /** Update a synthetic vault file through the authenticated server API. */
+  writeRemote: (rel: string, content: string) => Promise<void>;
   /** Stop and restart the server process (same data/vault). */
   restart: () => Promise<void>;
 }
@@ -116,6 +118,10 @@ export const test = base.extend<{ vaultFiles: Record<string, string>; app: App }
       read: (rel) => readFileSync(path.join(vault, rel), 'utf8'),
       exists: (rel) => existsSync(path.join(vault, rel)),
       write,
+      writeRemote: async (rel, content) => {
+        const response = await api.put(`${url}/api/files/content`, { data: { path: rel, content } });
+        if (!response.ok()) throw new Error(`synthetic remote write failed: ${response.status()}`);
+      },
       restart: async () => {
         await stop();
         await start();

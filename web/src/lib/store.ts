@@ -247,7 +247,8 @@ interface AppState {
   openWikilink: (target: string) => Promise<void>;
   closeTab: (path: string) => void;
   setContent: (c: string) => void;
-  save: () => Promise<void>;
+  /** Persist the current note snapshot locally; false means IndexedDB rejected the write. */
+  save: () => Promise<boolean>;
   createNote: (path: string, body?: string) => Promise<void>;
   /** Pluton-style: create & open a fresh "Untitled" note (no prompt). `dir` = target folder, '' = vault root. */
   newNote: (dir?: string) => Promise<void>;
@@ -446,7 +447,10 @@ export const useStore = create<AppState>()(
       saveSplit: async () => {
         const { splitPath, splitContent, splitDirty, activePath } = get();
         if (!splitPath || !splitDirty || !TEXT_RE.test(splitPath)) return;
-        if (splitPath === activePath) return get().save(); // same document: single writer
+        if (splitPath === activePath) {
+          await get().save(); // same document: single writer
+          return;
+        }
         try {
           await writeNote(splitPath, splitContent);
           // Only mark clean if nothing was typed while the write was in flight.
@@ -664,8 +668,8 @@ export const useStore = create<AppState>()(
 
       save: async () => {
         const { activePath, content, dirty } = get();
-        if (!activePath || !dirty) return;
-        if (!TEXT_RE.test(activePath)) return;
+        if (!activePath || !dirty) return true;
+        if (!TEXT_RE.test(activePath)) return true;
         try {
           await writeNote(activePath, content);
           // Only mark clean if nothing was typed while the write was in flight (otherwise the
@@ -674,8 +678,10 @@ export const useStore = create<AppState>()(
             if (s.activePath !== activePath || s.content !== content) return {};
             return { dirty: false, ...(s.splitPath === activePath && s.splitContent === content ? { splitDirty: false } : {}) };
           });
+          return true;
         } catch {
           get().notify('Local save failed — storage unavailable', 5000);
+          return false;
         }
       },
 

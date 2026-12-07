@@ -18,6 +18,12 @@
 - **Modals** close with Esc, trap and restore focus (`lib/modalA11y.ts`).
 - **Tests**: `npm run test:e2e` (build + Playwright). Visual references are local (`VISUAL=record npx playwright test e2e/visual.spec.ts`).
 
+## Product sprint — Quick Capture and view loading
+
+- **Quick Capture with context**: open capture with `Mod+Shift+K` or `Mod+Shift+N`. Choose Inbox or today's note; enable **Link source note** to add a wikilink to the open Markdown note below the captured entry. The draft stays local and is cleared only after IndexedDB confirms the write. Labels and feedback are translated in all six languages.
+- **Deferred views**: the global graph, NOVA tables and canvases load on first open, with an accessible loading state. The rest of the workspace remains immediately available.
+- i18n check: `npm run check:i18n` compares keys and interpolation placeholders across all six catalogs.
+
 ## Internationalization (infrastructure)
 - `web/src/lib/i18nCore.ts` — pure logic: locale detection (`fr-CA` → `fr`), `{name}` interpolation, plurals via `Intl.PluralRules` (`{count, plural, one {# note} other {# notes}}`).
 - `web/src/lib/locales/{en,fr,es,de,it,pt}.ts` — typed catalogs. `en.ts` defines the keys; the other five are `Record<MessageKey,string>`, so a missing key **fails the TypeScript build**; tests also check placeholder parity.

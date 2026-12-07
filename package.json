@@ -16,6 +16,7 @@
     "start": "npm --workspace server run start",
     "typecheck": "npm run build:core && npm --workspace server run typecheck && npm --workspace web run typecheck",
     "build:core": "npm --workspace packages/nova-core run build",
+    "check:i18n": "node tools/check-locales.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && node e2e/prepare-browser.mjs && playwright test"

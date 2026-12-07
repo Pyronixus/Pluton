@@ -114,6 +114,20 @@ async function ensureDataDir(): Promise<void> {
   await fs.mkdir(config.dataDir, { recursive: true });
 }
 
+/** Windows antivirus/indexing can briefly hold either file while an atomic rename runs. */
+async function renameSettingsFile(tmp: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await fs.rename(tmp, SETTINGS_FILE);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '') || attempt >= 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)));
+    }
+  }
+}
+
 /** Atomic write: write to tmp then rename; keep a .bak of the previous file. */
 async function persist(s: Settings): Promise<void> {
   await ensureDataDir();
@@ -125,7 +139,7 @@ async function persist(s: Settings): Promise<void> {
   } catch {
     /* no previous file */
   }
-  await fs.rename(tmp, SETTINGS_FILE);
+  await renameSettingsFile(tmp);
 }
 
 export async function loadSettings(): Promise<Settings> {

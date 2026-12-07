@@ -1,6 +1,15 @@
 import type { MessageKey } from './en';
 
 export const es: Record<MessageKey, string> = {
+  'capture.placeholder': 'Anota una idea, un enlace o una nota…',
+  'capture.inbox': 'Bandeja de entrada',
+  'capture.today': 'Nota de hoy',
+  'capture.saveHint': 'guardar · Esc para cerrar',
+  'capture.action': 'Capturar',
+  'capture.source': 'Enlazar la nota de origen',
+  'capture.saved': 'Guardado en {path}',
+  'capture.failed': 'No se pudo guardar — el texto se conserva como borrador',
+  'view.loading': 'Cargando vista',
   'rel.tab': 'Relaciones',
   'rel.noNote': 'Abre una nota para ver sus relaciones.',
   'rel.declared': 'Declaradas en esta nota',

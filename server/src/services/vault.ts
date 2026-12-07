@@ -157,6 +157,7 @@ export async function writeFileText(rel: string, content: string): Promise<void>
   const tmp = `${abs}.tmp-${Date.now()}`;
   await fs.writeFile(tmp, content, 'utf8');
   await renameWithRetry(tmp, abs);
+  invalidateStat(rel);
 }
 
 export async function writeFileBuffer(rel: string, buf: Buffer): Promise<void> {

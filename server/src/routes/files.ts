@@ -44,7 +44,11 @@ filesRouter.get(
     // `![[image.jpg]]` that lives in Attachments/), resolve it by basename.
     if (!(await vault.exists(rel))) {
       const resolved = resolveFile(rel);
-      if (resolved) rel = resolved;
+      if (resolved && await vault.exists(resolved)) rel = resolved;
+      else {
+        res.status(404).json({ error: 'file not found' });
+        return;
+      }
     }
     if (vault.isTextFile(rel)) {
       res.json({ path: rel, content: await vault.readFileText(rel), encoding: 'utf8' });
