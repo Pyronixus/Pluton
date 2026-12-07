@@ -1,5 +1,7 @@
 import { test, expect } from './fixtures';
 import { expectDisk, note, openNote, openRightPanel, reloadApp, setLanguage, tableHeader, typeAtEnd } from './helpers';
+import { readFileSync } from 'node:fs';
+import { strFromU8, unzipSync } from 'fflate';
 
 const VAULT = {
   'Alpha.md': '---\ntitle: Alpha\nstatus: draft\npriority: 3\nparent: "[[Project]]"\n---\n# Alpha\nhello [[Beta]] the quick brown fox',
@@ -53,6 +55,115 @@ test.describe('existing behaviour (regression net)', () => {
     await input.fill('tag:économie');
     await expect(meta).toHaveText(/^1 note(?!s)/);
     void results;
+  });
+
+  test('vault backup exports notes with frontmatter and restores a deleted note', async ({ app }) => {
+    const { page } = app;
+    page.on('console', (message) => { if (message.type() === 'error') console.log('browser console:', message.text()); });
+    const original = app.read('Project.md');
+    await openNote(page, 'Project.md');
+    await page.locator('.ribbon > button').last().click();
+    await page.locator('.settings-nav button').nth(6).click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export .zip' }).click();
+    const download = await downloadPromise;
+    await expect(page.getByRole('status')).toContainText('4 notes exported');
+    const backupPath = await download.path();
+    expect(backupPath).toBeTruthy();
+    expect(download.suggestedFilename()).toMatch(/^pluton-backup-.*\.zip$/);
+    const exported = unzipSync(readFileSync(backupPath!));
+    expect(strFromU8(exported['Project.md']!)).toBe(original);
+    await page.keyboard.press('Escape');
+
+    await note(page, 'Project.md').click({ button: 'right' });
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.locator('.context-menu .context-item', { hasText: /^Delete$/ }).click();
+    await expect.poll(() => app.exists('Project.md')).toBe(false);
+    await page.locator('.ribbon > button').last().click();
+    await page.locator('.settings-nav button').nth(6).click();
+    const backupInput = page.locator('input[type="file"]');
+    await backupInput.setInputFiles({ name: download.suggestedFilename(), mimeType: 'application/zip', buffer: readFileSync(backupPath!) });
+    await expect(page.getByRole('status')).toContainText('1 new note');
+    await expect.poll(() => app.exists('Project.md')).toBe(true);
+    expect(app.read('Project.md')).toBe(original);
+  });
+
+  test('Backup & Import accepts loose Markdown, TXT and Canvas files', async ({ app }) => {
+    const { page } = app;
+    await page.locator('.ribbon > button').last().click();
+    await page.locator('.settings-nav button').nth(6).click();
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'Loose.md', mimeType: 'text/markdown', buffer: Buffer.from('---\ntitle: Loose\n---\n# Markdown') },
+      { name: 'Plain.txt', mimeType: 'text/plain', buffer: Buffer.from('Plain text note') },
+      { name: 'Board.canvas', mimeType: 'application/json', buffer: Buffer.from('{"nodes":[{"id":"n1","type":"text","text":"Canvas note"}],"edges":[]}') },
+    ]);
+    await expect(page.getByRole('status')).toContainText('3 new notes');
+    await expect.poll(() => app.exists('Loose.md')).toBe(true);
+    await expect.poll(() => app.exists('Plain.txt')).toBe(true);
+    await expect.poll(() => app.exists('Board.canvas')).toBe(true);
+    expect(app.read('Loose.md')).toContain('title: Loose');
+    expect(app.read('Plain.txt')).toBe('Plain text note');
+    expect(JSON.parse(app.read('Board.canvas')).nodes[0].text).toBe('Canvas note');
+  });
+
+  test('Backup & Import announces an invalid archive through its accessible status', async ({ app }) => {
+    const { page } = app;
+    await page.locator('.ribbon > button').last().click();
+    await page.locator('.settings-nav button').nth(6).click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'invalid.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from('not a ZIP archive'),
+    });
+    await expect(page.getByRole('status')).toHaveText('Import failed. The archive may be invalid, incomplete, or too large.');
+  });
+
+  test('bookmarks and recent-file actions are keyboard-operable', async ({ app }) => {
+    const { page } = app;
+    await openNote(page, 'Alpha.md');
+    await page.locator('.tool-btn[title="Bookmark"]').click();
+    await page.locator('.ribbon button[title="Bookmarks & recent"]').click();
+
+    const removeBookmark = page.getByRole('button', { name: 'Remove bookmark' });
+    await expect(removeBookmark).toBeVisible();
+    await removeBookmark.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('No bookmarks yet')).toBeVisible();
+
+    const removeRecent = page.getByRole('button', { name: 'Remove from recent' });
+    await expect(removeRecent).toBeVisible();
+    await removeRecent.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('No recent files')).toBeVisible();
+  });
+
+  test('updated Search, Bookmarks, Orbit and Backup surfaces render in English and French', async ({ app }) => {
+    const { page } = app;
+    const checkLanguage = async (locale: 'en' | 'fr') => {
+      const expected = locale === 'en'
+        ? { bookmark: 'Bookmarks', recent: 'Recent', search: 'Search (try tag:idea or path:notes)', empty: 'No notes match this search.', orbit: 'For this note', backup: 'Backup & Import' }
+        : { bookmark: 'Favoris', recent: 'Récents', search: 'Rechercher (essayez tag:idee ou path:notes)', empty: 'Aucune note ne correspond à cette recherche.', orbit: 'Pour cette note', backup: 'Sauvegarde et importation' };
+
+      await page.locator('.ribbon button[title="Bookmarks & recent"]').click();
+      await expect(page.locator('.panel-title').first()).toHaveText(expected.bookmark);
+      await expect(page.locator('.panel-title').nth(1)).toHaveText(expected.recent);
+      await page.keyboard.press('Control+Shift+f');
+      const search = page.locator('.search-input');
+      await expect(search).toHaveAttribute('placeholder', expected.search);
+      await search.fill(`missing-${locale}-result`);
+      await expect(page.getByText(expected.empty)).toBeVisible();
+      await search.fill('');
+      await page.locator('.right-tab[title="Orbit"]').click();
+      await expect(page.getByRole('tab', { name: expected.orbit })).toBeVisible();
+      await page.locator('.ribbon > button').last().click();
+      await page.locator('.settings-nav button').nth(6).click();
+      await expect(page.locator('.settings-content h2')).toHaveText(expected.backup);
+      await page.keyboard.press('Escape');
+    };
+
+    await checkLanguage('en');
+    await setLanguage(page, 'fr');
+    await checkLanguage('fr');
   });
 
   test('Table view lists notes, filters and sorts', async ({ app }) => {

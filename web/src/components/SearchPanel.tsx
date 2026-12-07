@@ -5,12 +5,8 @@ import { useT } from '../lib/i18n';
 import Icon from './Icon';
 
 type SortMode = 'relevance' | 'name-asc' | 'name-desc' | 'path-asc';
-
-const SORT_LABELS: Record<SortMode, string> = {
-  relevance: 'Relevance',
-  'name-asc': 'File name (A to Z)',
-  'name-desc': 'File name (Z to A)',
-  'path-asc': 'Path (A to Z)',
+const SORT_KEYS: Record<SortMode, 'search.sort.relevance' | 'search.sort.nameAsc' | 'search.sort.nameDesc' | 'search.sort.path'> = {
+  relevance: 'search.sort.relevance', 'name-asc': 'search.sort.nameAsc', 'name-desc': 'search.sort.nameDesc', 'path-asc': 'search.sort.path',
 };
 
 /** Render a match context with its highlighted ranges as React nodes. */
@@ -35,6 +31,8 @@ export default function SearchPanel() {
   const tr = useT();
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [matches, setMatches] = useState<Map<string, NoteMatches>>(new Map());
   const [matchCase, setMatchCase] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -52,6 +50,7 @@ export default function SearchPanel() {
   const inflight = useRef<Set<string>>(new Set());
   const queryRef = useRef(q);
   const caseRef = useRef(matchCase);
+  const requestId = useRef(0);
   queryRef.current = q;
   caseRef.current = matchCase;
 
@@ -61,17 +60,28 @@ export default function SearchPanel() {
   }, [searchQuery]);
 
   useEffect(() => {
+    const id = ++requestId.current;
     window.clearTimeout(timer.current);
+    setSearchFailed(false);
     if (!q.trim()) {
+      setSearching(false);
       setHits([]);
       return;
     }
+    setSearching(true);
     timer.current = window.setTimeout(async () => {
       try {
         const r = await api.search(q); // no limit — server returns every match
-        setHits(r.hits);
+        if (id === requestId.current) {
+          setHits(r.hits);
+          setSearching(false);
+        }
       } catch {
-        setHits([]);
+        if (id === requestId.current) {
+          setHits([]);
+          setSearchFailed(true);
+          setSearching(false);
+        }
       }
     }, 180);
     return () => window.clearTimeout(timer.current);
@@ -170,26 +180,30 @@ export default function SearchPanel() {
           <Icon name="search" size={15} className="search-lead" />
           <input
             className="search-input has-lead"
-            placeholder="Search   (try tag:idea, path:notes)"
+            placeholder={tr('search.placeholder')}
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
           <button
             className={`search-icon-btn ${matchCase ? 'active' : ''}`}
-            title="Match case"
+            aria-label={tr('search.matchCase')}
+            aria-pressed={matchCase}
+            title={tr('search.matchCase')}
             onClick={() => setMatchCase((v) => !v)}
           >
             Aa
           </button>
           {q && (
-            <button className="search-icon-btn" title="Clear" onClick={() => setQ('')}>
+            <button className="search-icon-btn" aria-label={tr('search.clear')} title={tr('search.clear')} onClick={() => setQ('')}>
               <Icon name="x" size={15} />
             </button>
           )}
           <button
             className={`search-icon-btn ${showOptions ? 'active' : ''}`}
-            title="Search options"
+            aria-label={tr('search.options')}
+            aria-expanded={showOptions}
+            title={tr('search.options')}
             onClick={() => setShowOptions((v) => !v)}
           >
             <Icon name="sliders" size={15} />
@@ -203,11 +217,11 @@ export default function SearchPanel() {
               <div>{tr('search.help.body')}</div>
             </div>
             <label className="search-opt">
-              <span>Collapse results</span>
+              <span>{tr('search.collapse')}</span>
               <input type="checkbox" checked={collapsed} onChange={(e) => setCollapsed(e.target.checked)} />
             </label>
             <label className="search-opt">
-              <span>Show more context</span>
+              <span>{tr('search.moreContext')}</span>
               <input type="checkbox" checked={moreContext} onChange={(e) => setMoreContext(e.target.checked)} />
             </label>
           </div>
@@ -216,20 +230,20 @@ export default function SearchPanel() {
         {q && (
           <div className="search-meta">
             <span>
-              {shown.length} note{shown.length === 1 ? '' : 's'}
-              {totalMatches > 0 && ` · ${totalMatches}${visible < shown.length ? '+' : ''} matches`}
+              {tr('search.count', { count: shown.length })}
+              {totalMatches > 0 && ` · ${tr('search.matches', { count: totalMatches })}${visible < shown.length ? '+' : ''}`}
             </span>
             <span className="grow" />
             <div className="search-sort">
               <button className="search-sort-btn" onClick={() => setSortOpen((v) => !v)}>
-                {SORT_LABELS[sort]}
+                {tr(SORT_KEYS[sort])}
                 <Icon name="chevron-down" size={13} />
               </button>
               {sortOpen && (
                 <>
                   <div className="search-sort-backdrop" onClick={() => setSortOpen(false)} />
                   <div className="search-sort-menu">
-                    {(Object.keys(SORT_LABELS) as SortMode[]).map((m) => (
+                    {(Object.keys(SORT_KEYS) as SortMode[]).map((m) => (
                       <button
                         key={m}
                         className={sort === m ? 'active' : ''}
@@ -239,7 +253,7 @@ export default function SearchPanel() {
                         }}
                       >
                         <Icon name="check" size={14} style={{ opacity: sort === m ? 1 : 0 }} />
-                        {SORT_LABELS[m]}
+                        {tr(SORT_KEYS[m])}
                       </button>
                     ))}
                   </div>
@@ -251,6 +265,9 @@ export default function SearchPanel() {
       </div>
 
       <div className="search-results" ref={resultsRef}>
+        {searching && <p className="search-empty" role="status" aria-live="polite">{tr('search.loading')}</p>}
+        {searchFailed && <p className="search-error" role="status">{tr('search.failed')}</p>}
+        {q.trim() && !searching && !searchFailed && hits.length === 0 && <p className="search-empty">{tr('search.empty')}</p>}
         {shown.slice(0, visible).map((h) => {
           const m = matches.get(h.path);
           const noteCollapsed = isCollapsed(h.path);
@@ -301,7 +318,7 @@ export default function SearchPanel() {
         })}
         <div ref={sentinel} />
         {visible < shown.length && (
-          <div className="search-more">Showing {visible} of {shown.length}…</div>
+          <div className="search-more">{tr('search.showing', { shown: visible, total: shown.length })}</div>
         )}
       </div>
     </div>

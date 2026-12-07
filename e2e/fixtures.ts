@@ -8,6 +8,22 @@ import path from 'node:path';
 export const PASSWORD = 'e2e-test-password';
 const ROOT = path.resolve(__dirname, '..');
 
+async function removeSyntheticRoot(root: string): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      rmSync(root, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'EBUSY' && code !== 'EPERM' && code !== 'EACCES' && code !== 'ENOTEMPTY') throw error;
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  throw lastError;
+}
+
 export interface App {
   url: string;
   vault: string;
@@ -129,7 +145,7 @@ export const test = base.extend<{ vaultFiles: Record<string, string>; app: App }
     });
     await ctx.close();
     await stop();
-    rmSync(root, { recursive: true, force: true });
+    await removeSyntheticRoot(root);
   },
 });
 

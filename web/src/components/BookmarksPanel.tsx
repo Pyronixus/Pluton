@@ -1,8 +1,10 @@
 import { useStore, type ContextMenuItem } from '../lib/store';
 import { pathToUrl } from '../lib/urlsync';
 import Icon from './Icon';
+import { useT } from '../lib/i18n';
 
 export default function BookmarksPanel() {
+  const tr = useT();
   const bookmarks = useStore((s) => s.bookmarks);
   const recent = useStore((s) => s.recent);
   const openFile = useStore((s) => s.openFile);
@@ -18,7 +20,7 @@ export default function BookmarksPanel() {
 
   const copyUrl = (p: string) => {
     navigator.clipboard?.writeText(`${location.origin}${pathToUrl(p)}`).catch(() => {});
-    notify('URL copied');
+    notify(tr('bookmark.urlCopied'));
   };
 
   // Drag a row onto a folder in the file tree to move the underlying file
@@ -33,16 +35,16 @@ export default function BookmarksPanel() {
     e.stopPropagation();
     const isBookmarked = bookmarks.includes(path);
     const items: ContextMenuItem[] = [
-      { label: 'Open', icon: 'file-text', onClick: () => openFile(path) },
-      { label: 'Open to the right', icon: 'columns', onClick: () => openToSide(path) },
+      { label: tr('bookmark.open'), icon: 'file-text', onClick: () => openFile(path) },
+      { label: tr('bookmark.openRight'), icon: 'columns', onClick: () => openToSide(path) },
       { label: '', separator: true },
-      { label: 'Reveal file in navigation', icon: 'folder', onClick: () => revealInTree(path) },
-      { label: 'Move file to…', icon: 'folder', onClick: () => setMovePath(path) },
-      { label: isBookmarked ? 'Remove bookmark' : 'Bookmark', icon: 'bookmark', onClick: () => toggleBookmark(path) },
+      { label: tr('bookmark.reveal'), icon: 'folder', onClick: () => revealInTree(path) },
+      { label: tr('bookmark.move'), icon: 'folder', onClick: () => setMovePath(path) },
+      { label: isBookmarked ? tr('bookmark.remove') : tr('bookmark.add'), icon: 'bookmark', onClick: () => toggleBookmark(path) },
       ...(kind === 'recent'
-        ? [{ label: 'Remove from recent', icon: 'x', onClick: () => removeRecent(path) } as ContextMenuItem]
+        ? [{ label: tr('bookmark.removeRecent'), icon: 'x', onClick: () => removeRecent(path) } as ContextMenuItem]
         : []),
-      { label: 'Copy URL path', onClick: () => copyUrl(path) },
+      { label: tr('bookmark.copyUrl'), onClick: () => copyUrl(path) },
     ];
     openContextMenu({ x: e.clientX, y: e.clientY, items });
   };
@@ -54,8 +56,8 @@ export default function BookmarksPanel() {
 
   return (
     <div>
-      <div className="panel-title">Bookmarks</div>
-      {bookmarks.length === 0 && <div className="panel-item">No bookmarks yet</div>}
+      <div className="panel-title">{tr('bookmark.title')}</div>
+      {bookmarks.length === 0 && <div className="panel-item">{tr('bookmark.empty')}</div>}
       {bookmarks.map((b) => (
         <div
           key={b}
@@ -68,17 +70,17 @@ export default function BookmarksPanel() {
         >
           <Icon name="bookmark" size={14} /> <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name(b)}</span>
           <span className="panel-item-actions">
-            <span title="Move file to…" onClick={(e) => actionBtn(e, () => setMovePath(b))}>
+            <button className="bookmark-action" type="button" title={tr('bookmark.move')} aria-label={tr('bookmark.move')} onClick={(e) => actionBtn(e, () => setMovePath(b))}>
               <Icon name="folder" size={13} />
-            </span>
-            <span title="Remove bookmark" onClick={(e) => actionBtn(e, () => toggleBookmark(b))}>
+            </button>
+            <button className="bookmark-action" type="button" title={tr('bookmark.remove')} aria-label={tr('bookmark.remove')} onClick={(e) => actionBtn(e, () => toggleBookmark(b))}>
               <Icon name="x" size={13} />
-            </span>
+            </button>
           </span>
         </div>
       ))}
-      <div className="panel-title" style={{ marginTop: 8 }}>Recent</div>
-      {recent.length === 0 && <div className="panel-item">No recent files</div>}
+      <div className="panel-title" style={{ marginTop: 8 }}>{tr('bookmark.recent')}</div>
+      {recent.length === 0 && <div className="panel-item">{tr('bookmark.recentEmpty')}</div>}
       {recent.map((r) => (
         <div
           key={r}
@@ -91,12 +93,12 @@ export default function BookmarksPanel() {
         >
           <Icon name="clock" size={14} /> <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name(r)}</span>
           <span className="panel-item-actions">
-            <span title="Move file to…" onClick={(e) => actionBtn(e, () => setMovePath(r))}>
+            <button className="bookmark-action" type="button" title={tr('bookmark.move')} aria-label={tr('bookmark.move')} onClick={(e) => actionBtn(e, () => setMovePath(r))}>
               <Icon name="folder" size={13} />
-            </span>
-            <span title="Remove from recent" onClick={(e) => actionBtn(e, () => removeRecent(r))}>
+            </button>
+            <button className="bookmark-action" type="button" title={tr('bookmark.removeRecent')} aria-label={tr('bookmark.removeRecent')} onClick={(e) => actionBtn(e, () => removeRecent(r))}>
               <Icon name="x" size={13} />
-            </span>
+            </button>
           </span>
         </div>
       ))}

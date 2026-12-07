@@ -4,6 +4,8 @@ All notable changes to Pluton will be documented in this file.
 
 ## Unreleased (package version 1.0.0)
 
+- Search and navigation polish: localized search controls, sort options, pluralized counts, empty and failure feedback across all six languages. Older query responses can no longer replace newer results. Bookmark and recent-file actions use typed translations and keyboard-accessible buttons.
+- Orbit accessibility: tabs support arrow, Home, and End navigation; the panel has tab semantics, the note action is a real button, and loading feedback is localized and announced.
 - Quick Capture: complete translation across all six languages and an optional source-note wikilink. The draft is saved locally before it is cleared. Fixed missing-file (404) reads and capturing a new Inbox note.
 - Offline reliability: atomic synchronization conflict resolution preserves the remote copy and moves any concurrent local edit into the conflict copy. Modification stamps are strictly increasing, and the server mtime cache is invalidated after writes. Added bounded retries for atomic settings renames on Windows.
 - Performance: GraphView, TableView and CanvasView load on demand with accessible, localized loading states. Added `npm run check:i18n` to validate all six catalogs.

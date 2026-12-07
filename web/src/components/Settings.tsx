@@ -397,15 +397,16 @@ function Appearance(_: { s: unknown }) {
 }
 
 function Backup() {
+  const tr = useT();
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const exportNow = async () => {
     setBusy(true);
     try {
       const r = await downloadVault();
-      setMsg(`Exported ${r.count} notes.${r.missing ? ` ${r.missing} notes are not downloaded on this device yet — export again once synced.` : ''}`);
+      setMsg(tr('backup.exported', { count: r.count }) + (r.missing ? ` ${tr('backup.missing', { count: r.missing })}` : ''));
     } catch {
-      setMsg('Export failed.');
+      setMsg(tr('backup.exportFailed'));
     }
     setBusy(false);
   };
@@ -415,24 +416,24 @@ function Backup() {
     try {
       const r = await importFiles([...files]);
       await useStore.getState().loadTree();
-      setMsg(`Imported ${r.added} new, ${r.copies} as “(imported …)” copies, ${r.skipped} identical skipped.`);
+      setMsg(tr('backup.imported', { added: r.added, copies: r.copies, skipped: r.skipped }));
     } catch {
-      setMsg('Import failed — is it a Pluton backup .zip or text notes?');
+      setMsg(tr('backup.importFailed'));
     }
     setBusy(false);
   };
   return (
     <div>
-      <h2>Backup & Import</h2>
-      <Row name="Export" desc="Zip of every note stored on this device. Works offline; attachments are not included.">
+      <h2>{tr('backup.title')}</h2>
+      <Row name={tr('backup.exportName')} desc={tr('backup.exportDescription')}>
         <button disabled={busy} onClick={() => void exportNow()}>
-          Export .zip
+          {tr('backup.exportButton')}
         </button>
       </Row>
-      <Row name="Import" desc="A Pluton backup .zip or .md files. Existing notes are never overwritten.">
-        <input type="file" multiple accept=".zip,.md,.markdown,.txt,.canvas" disabled={busy} onChange={(e) => void importNow(e.target.files)} />
+      <Row name={tr('backup.importName')} desc={tr('backup.importDescription')}>
+        <input aria-label={tr('backup.importName')} type="file" multiple accept=".zip,.md,.markdown,.txt,.canvas" disabled={busy} onChange={(e) => void importNow(e.target.files)} />
       </Row>
-      {msg && <div className="setting-desc">{msg}</div>}
+      {msg && <div className="setting-desc" role="status" aria-live="polite">{msg}</div>}
     </div>
   );
 }

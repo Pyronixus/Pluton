@@ -3,7 +3,7 @@
 .orbit-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; }
 .orbit-item:hover { background: var(--background-modifier-hover); }
 .orbit-main { flex: 1; min-width: 0; }
-.orbit-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--text-normal); }
+.orbit-title { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--text-normal); }
 .orbit-reasons { color: var(--text-faint); font-size: 11px; }
 .orbit-link { font-size: 11px; padding: 2px 8px; }
 

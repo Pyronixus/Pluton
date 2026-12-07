@@ -70,7 +70,15 @@ test.describe('Orbit on NOVA', () => {
     const { page } = app;
     await openNote(page, 'Quantum.md');
     await openRightPanel(page, 'Orbit');
-    await page.getByRole('tab', { name: 'Rediscover' }).click();
+    const contextTab = page.getByRole('tab', { name: 'For this note' });
+    const rediscoverTab = page.getByRole('tab', { name: 'Rediscover' });
+    await contextTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(rediscoverTab).toBeFocused();
+    await expect(rediscoverTab).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(contextTab).toBeFocused();
+    await rediscoverTab.click();
     await expect(item(page, 'Lonely')).toBeVisible();
     await expect(item(page, 'Lonely').locator('.orbit-reasons')).toContainText('linked');
     await item(page, 'Lonely').getByRole('button', { name: 'Later' }).click();

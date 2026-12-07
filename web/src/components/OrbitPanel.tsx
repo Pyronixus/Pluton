@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { Suggestion } from '@pluton/nova-core';
 import { addRelatedLink, previewChange } from '../lib/orbit';
 import { hiddenIds, treeMtimes, useIntel } from '../lib/intel';
@@ -52,9 +52,9 @@ function Item({ s, from, ai, onDone }: { s: Suggestion; from: string | null; ai:
   return (
     <li className="orbit-item pl-row" data-testid="orbit-item">
       <div className="orbit-main">
-        <a className="orbit-title" role="link" tabIndex={0} onClick={() => void openFile(s.path)} onKeyDown={(e) => e.key === 'Enter' && void openFile(s.path)}>
+        <button className="orbit-title" type="button" onClick={() => void openFile(s.path)}>
           {s.title}
-        </a>
+        </button>
         <div className="orbit-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.relevance} aria-label={tr('orbit.relevance', { value: s.relevance })}>
           <span style={{ width: `${s.relevance}%` }} />
           <small>{tr('orbit.relevance', { value: s.relevance })}</small>
@@ -103,6 +103,7 @@ export default function OrbitPanel() {
   const decisions = useIntel((s) => s.decisions);
   const loadIntel = useIntel((s) => s.load);
   const [tab, setTab] = useState<Tab>('context');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [ai, setAi] = useState<AiView | null>(null);
   const [tick, setTick] = useState(0);
@@ -111,6 +112,13 @@ export default function OrbitPanel() {
   const context = useMemo(() => [activePath, ...tabs.map((t: { path: string } | string) => (typeof t === 'string' ? t : t.path))].filter((p, i, a): p is string => !!p && MD_RE.test(p) && a.indexOf(p) === i).slice(0, 4), [activePath, tabs]);
 
   const canRerank = !!(ai?.enabled && ai.features['suggest.embeddings']?.provider && isNote && tab === 'context');
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, current: number) => {
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : event.key === 'ArrowRight' || event.key === 'ArrowLeft' ? (current + 1) % 2 : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    setTab((['context', 'rediscover'] as const)[next]);
+    tabRefs.current[next]?.focus();
+  };
   const rankedFor = useRef<string | null>(null); // note whose list the user explicitly re-ranked
   const rerank = async () => {
     setRr({ busy: true, msg: '' });
@@ -158,13 +166,13 @@ export default function OrbitPanel() {
         <span className="nav-title">Orbit</span>
       </div>
       <div className="orbit-tabs pl-tabs" role="tablist">
-        {(['context', 'rediscover'] as Tab[]).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+        {(['context', 'rediscover'] as Tab[]).map((t, i) => (
+          <button key={t} ref={(el) => { tabRefs.current[i] = el; }} id={`orbit-tab-${t}`} role="tab" aria-controls="orbit-panel" tabIndex={tab === t ? 0 : -1} aria-selected={tab === t} className={tab === t ? 'active' : ''} onKeyDown={(event) => onTabKeyDown(event, i)} onClick={() => setTab(t)}>
             {tr(t === 'context' ? 'orbit.tabContext' : 'orbit.tabRediscover')}
           </button>
         ))}
       </div>
-      <div className="sidebar-body">
+      <div className="sidebar-body" id="orbit-panel" role="tabpanel" aria-labelledby={`orbit-tab-${tab}`} tabIndex={0}>
         {canRerank && (
           <div className="orbit-actions">
             <button className="pl-btn secondary" data-testid="orbit-rerank" disabled={rr.busy} onClick={() => void rerank()}>{tr('orbit.rerank')}</button>
@@ -172,7 +180,7 @@ export default function OrbitPanel() {
         )}
         {rr.msg && <p role="status" className="orbit-reasons">{rr.msg}</p>}
         {tab === 'context' && !isNote && <div className="orbit-empty">{tr('orbit.openNote')}</div>}
-        {items === null && (tab === 'rediscover' || isNote) && <div className="orbit-empty">…</div>}
+        {items === null && (tab === 'rediscover' || isNote) && <div className="orbit-empty" role="status" aria-live="polite">{tr('orbit.loading')}</div>}
         {items?.length === 0 && (tab === 'rediscover' || isNote) && <div className="orbit-empty">{tr(tab === 'context' ? 'orbit.emptyContext' : 'orbit.emptyRediscover')}</div>}
         <ul className="orbit-list">
           {items?.map((s) => <Item key={s.id} s={s} from={isNote ? activePath : null} ai={ai} onDone={() => setTick((n) => n + 1)} />)}

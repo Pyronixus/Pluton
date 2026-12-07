@@ -6,6 +6,8 @@ const tableMock = vi.fn();
 const propertiesMock = vi.fn();
 const relationsMock = vi.fn();
 const relatedMock = vi.fn();
+const searchMock = vi.fn();
+const searchMatchesMock = vi.fn();
 vi.mock('../src/lib/vaultIndex', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/lib/vaultIndex')>();
   return {
@@ -16,9 +18,11 @@ vi.mock('../src/lib/vaultIndex', async (importOriginal) => {
     related: (...a: unknown[]) => relatedMock(...a),
   };
 });
+vi.mock('../src/lib/api', () => ({ api: { search: (...a: unknown[]) => searchMock(...a), searchMatches: (...a: unknown[]) => searchMatchesMock(...a) } }));
 
 import TableView from '../src/components/TableView';
 import RelationsPanel from '../src/components/RelationsPanel';
+import SearchPanel from '../src/components/SearchPanel';
 import { setLocale } from '../src/lib/i18n';
 import { useStore } from '../src/lib/store';
 
@@ -38,6 +42,8 @@ beforeEach(() => {
   propertiesMock.mockReset().mockResolvedValue({ properties: [{ key: 'status', type: 'text', count: 2 }, { key: 'title', type: 'text', count: 2 }] });
   relationsMock.mockReset();
   relatedMock.mockReset();
+  searchMock.mockReset().mockResolvedValue({ hits: [] });
+  searchMatchesMock.mockReset().mockResolvedValue({ matches: [] });
   useStore.setState({ openFile: vi.fn(async () => {}), openToSide: vi.fn(async () => {}), activePath: 'Note.md' } as any);
 });
 afterEach(cleanup);
@@ -168,5 +174,25 @@ describe('RelationsPanel', () => {
     render(<RelationsPanel />);
     expect(await screen.findByText('In dieser Notiz angegeben')).toBeTruthy();
     expect(screen.getByText('Hängt ab von')).toBeTruthy();
+  });
+});
+
+describe('SearchPanel', () => {
+  it('localizes controls, shows a true empty state, and re-renders on language change', async () => {
+    render(<SearchPanel />);
+    const input = screen.getByPlaceholderText('Search (try tag:idea or path:notes)');
+    fireEvent.change(input, { target: { value: 'absent' } });
+    expect(await screen.findByText('No notes match this search.')).toBeTruthy();
+    setLocale('fr');
+    expect(await screen.findByPlaceholderText('Rechercher (essayez tag:idee ou path:notes)')).toBeTruthy();
+    expect(await screen.findByText('Aucune note ne correspond à cette recherche.')).toBeTruthy();
+  });
+
+  it('reports a request failure separately from an empty result set', async () => {
+    searchMock.mockRejectedValueOnce(new Error('offline'));
+    render(<SearchPanel />);
+    fireEvent.change(screen.getByPlaceholderText('Search (try tag:idea or path:notes)'), { target: { value: 'note' } });
+    expect(await screen.findByText('Search is temporarily unavailable.')).toBeTruthy();
+    expect(screen.queryByText('No notes match this search.')).toBeNull();
   });
 });

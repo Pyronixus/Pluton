@@ -106,8 +106,10 @@
 .panel-item:hover { color: var(--text-accent); background: var(--bg-modifier-hover); }
 .panel-item-actions { margin-left: auto; display: flex; gap: 1px; opacity: 0; flex-shrink: 0; }
 .panel-item:hover .panel-item-actions { opacity: 1; }
-.panel-item-actions > span { display: flex; padding: 2px; border-radius: var(--radius-s); color: var(--text-faint); }
-.panel-item-actions > span:hover { color: var(--text-normal); background: var(--bg-modifier-hover); }
+.panel-item-actions > .bookmark-action { display: flex; padding: 2px; border: 0; border-radius: var(--radius-s); color: var(--text-faint); background: transparent; cursor: pointer; }
+.panel-item-actions > .bookmark-action:hover { color: var(--text-normal); background: var(--bg-modifier-hover); }
+.panel-item-actions > .bookmark-action:focus-visible { opacity: 1; outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.search-error { margin: 12px; color: var(--text-error, var(--text-warning)); }
 
 /* Folder content view (deep-link /note/<folder>) */
 .folder-view-head { display: flex; align-items: center; gap: 10px; }

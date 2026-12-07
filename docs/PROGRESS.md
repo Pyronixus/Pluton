@@ -94,3 +94,13 @@ The full audit still reports four moderate PWA build-tool advisories (`glob` and
 ## Publication conclusion
 
 **Ready with one explicit exception.** Production dependencies are clear, Docker Compose/build/container smoke tests pass, English documentation is complete, and build/typecheck/test surfaces pass. The only unresolved technical exception is intermittent Windows `EBUSY` during Playwright temporary-directory cleanup. GitHub publication remains exclusively the maintainer's action.
+
+## 2026-12-07 - Product Excellence Sprint 2
+
+- Search is translated through the typed catalogs in all six locales. Results use locale-aware plural forms, and users can distinguish no matches from a failed search. A request sequence guard prevents an older response from replacing results for a newer query.
+- Bookmarks and Recent use typed translations for their headings, empty states, context-menu actions, and notifications. Row actions are native buttons with accessible labels and visible keyboard focus.
+- Orbit tabs support Left/Right Arrow, Home, and End navigation with roving focus. The tab panel is labelled, suggestion titles are native buttons, and the loading state is translated and announced to assistive technology.
+- `npm run check:i18n`: passed, 365 keys aligned across six locales. `npm run typecheck`: passed. `npm test`: passed, 308 tests across 23 files. `npm run build`: passed. Focused Playwright search and Orbit keyboard tests: 2 passed against synthetic vaults. `git diff --check`: passed.
+- The web entry chunk is 483.08 KB (146.38 KB gzip). CodeMirror (1.58 MB) and ELK (1.50 MB) remain specialized large chunks; no chunking change was made.
+- This sprint did not change NOVA indexing algorithms, backup restoration, or other historical legacy-translation screens. The existing moderate Workbox toolchain advisories remain open. No user vault, GitHub service, or remote repository operation was used.
+- See [MASTERCLASS-REPORT.md](MASTERCLASS-REPORT.md) for scope, verification, limitations, and the recommended next step.

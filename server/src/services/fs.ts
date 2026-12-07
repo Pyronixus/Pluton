@@ -7,7 +7,7 @@ export async function renameWithRetry(from: string, to: string): Promise<void> {
       return;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if ((code !== 'EBUSY' && code !== 'EPERM') || attempt >= 10) throw error;
+      if ((code !== 'EBUSY' && code !== 'EPERM' && code !== 'EACCES') || attempt >= 10) throw error;
       await new Promise<void>((resolve) => setTimeout(resolve, (attempt + 1) * 50));
     }
   }

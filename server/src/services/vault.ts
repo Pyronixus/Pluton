@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { getSettings } from './settings.js';
 import { renameWithRetry } from './fs.js';
 
@@ -154,9 +155,15 @@ export async function readFileBuffer(rel: string): Promise<Buffer> {
 export async function writeFileText(rel: string, content: string): Promise<void> {
   const abs = await resolveInVault(rel);
   await fs.mkdir(path.dirname(abs), { recursive: true });
-  const tmp = `${abs}.tmp-${Date.now()}`;
-  await fs.writeFile(tmp, content, 'utf8');
-  await renameWithRetry(tmp, abs);
+  const tmp = `${abs}.tmp-${randomUUID()}`;
+  let pending = true;
+  try {
+    await fs.writeFile(tmp, content, { encoding: 'utf8', flag: 'wx' });
+    await renameWithRetry(tmp, abs);
+    pending = false;
+  } finally {
+    if (pending) await fs.rm(tmp, { force: true }).catch(() => {});
+  }
   invalidateStat(rel);
 }
 

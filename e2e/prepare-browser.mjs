@@ -14,8 +14,18 @@ if (!chosen) {
     if (p && existsSync(p)) chosen = ''; // standard Playwright browser present: no override needed
     else throw new Error('not installed');
   } catch {
-    const { default: chromium } = await import('@sparticuz/chromium');
-    chosen = await chromium.executablePath();
+    if (process.platform === 'win32') {
+      const roots = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA];
+      const candidates = roots.flatMap((root) => root ? [
+        join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      ] : []);
+      chosen = candidates.find((candidate) => existsSync(candidate)) ?? '';
+      if (!chosen) throw new Error('No Windows Chromium browser found. Install Playwright Chromium or set PLUTON_E2E_CHROMIUM to a browser executable.');
+    } else {
+      const { default: chromium } = await import('@sparticuz/chromium');
+      chosen = await chromium.executablePath();
+    }
   }
 }
 writeFileSync(out, chosen);
