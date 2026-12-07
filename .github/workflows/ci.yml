@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Typecheck, test & build
+  verify-and-build:
+    name: Full tests & production build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,24 +27,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck
+      - name: Check locales (i18n)
+        run: npm run check:i18n
+
+      - name: Typecheck (nova-core, server, web)
         run: npm run typecheck
 
-      - name: Test
+      - name: Unit & integration tests (Vitest)
         run: npm test
 
-      - name: Build
+      - name: Build all workspaces (nova-core, web, server)
         run: npm run build
 
-      - name: End-to-end tests (Chromium)
+      - name: End-to-end tests (Playwright)
         run: |
           npx playwright install --with-deps chromium
           node e2e/prepare-browser.mjs
-          npx playwright test e2e/baseline.spec.ts e2e/editors.spec.ts e2e/graph.spec.ts e2e/identity.spec.ts e2e/intelligence.spec.ts e2e/workflow-versions.spec.ts
+          npx playwright test
 
   docker:
     name: Build and publish Docker image
-    needs: build
+    needs: verify-and-build
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -78,7 +81,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build (and publish on pushes)
+      - name: Build and push image
         uses: docker/build-push-action@v6
         with:
           context: .
