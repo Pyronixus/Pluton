@@ -25,3 +25,4 @@ coverage/
 e2e/.results/
 e2e/.visual/
 e2e/.browser-path
+/release-assets/

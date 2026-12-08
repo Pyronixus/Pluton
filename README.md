@@ -65,6 +65,14 @@ Tests: `npm test` (Vitest). `npm run typecheck` and `npm run build` build the sh
 
 See [Docker installation and operations](docs/OPERATIONS.md#docker) for setup, persistence and updates.
 
+### Windows portable release
+
+Each successful push to `main` creates a GitHub Release linked to that commit, with a Windows x64
+ZIP containing its own Node runtime and quick-start instructions for the ZIP and Docker image.
+Extract the ZIP and run `Start-Pluton.cmd`; Node.js does not need to be installed. Your vault and
+settings are kept under `%LOCALAPPDATA%\Pluton`. Git must be installed separately only if you use
+Git synchronization. See [installation and operations](docs/OPERATIONS.md#windows-portable-release).
+
 ## Keyboard shortcuts
 
 `Mod` = Ctrl on Windows/Linux, ⌘ on macOS. Press **F1** in the app for the full, searchable list.

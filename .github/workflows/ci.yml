@@ -52,6 +52,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image: ${{ steps.image.outputs.name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,7 +73,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=branch
             type=ref,event=tag
-            type=sha
+            type=sha,format=short,prefix=sha-
 
       - name: Log in to GitHub Container Registry
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
@@ -90,3 +92,71 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  portable-windows:
+    name: Package Windows app and create per-commit release
+    if: github.event_name == 'push'
+    needs: [verify-and-build, docker]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Package portable Windows app
+        shell: pwsh
+        env:
+          RELEASE_TAG: build-${{ github.sha }}
+        run: |
+          .\tools\package-portable-windows.ps1 `
+            -NodeExecutable (Get-Command node).Source `
+            -Version $env:RELEASE_TAG
+
+      - name: Resolve short commit hash
+        id: commit
+        shell: pwsh
+        run: |
+          "short=$($env:GITHUB_SHA.Substring(0, 7))" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          name: Pluton build ${{ steps.commit.outputs.short }}
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: release-assets/Pluton-Windows-x64-build-${{ github.sha }}.zip
+          body: |
+            Automated release for commit [${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }}).
+
+            ## Windows portable ZIP
+            [Download the Windows x64 app ZIP](https://github.com/${{ github.repository }}/releases/download/build-${{ github.sha }}/Pluton-Windows-x64-build-${{ github.sha }}.zip), extract it, and run `Start-Pluton.cmd`. Node.js does not need to be installed. The first-run setup token appears in the Pluton server window.
+
+            ## Docker image
+            [Docker package on GHCR](https://github.com/${{ github.repository }}/pkgs/container/pluton)
+
+            Image: `${{ needs.docker.outputs.image }}:sha-${{ steps.commit.outputs.short }}`
+
+            Install Docker, then run:
+            ```powershell
+            docker pull ${{ needs.docker.outputs.image }}:sha-${{ steps.commit.outputs.short }}
+            docker run -d --name pluton --restart unless-stopped -p 127.0.0.1:8787:8787 -e HOST=0.0.0.0 -e VAULT_PATH=/vault -e DATA_DIR=/data -e ALLOWED_ROOTS=/vault -v pluton-vault:/vault -v pluton-data:/data ${{ needs.docker.outputs.image }}:sha-${{ steps.commit.outputs.short }}
+            docker logs pluton
+            ```
+            Open http://localhost:8787 and use the setup token shown by `docker logs pluton`.
+
+            ## Source ZIP
+            [Download the source archive for this commit](https://github.com/${{ github.repository }}/archive/refs/tags/build-${{ github.sha }}.zip). This is source code for development; use the Windows ZIP above to run Pluton without installing Node.js.

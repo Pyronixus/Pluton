@@ -30,6 +30,23 @@ environment. If your installation reports `EPERM` or `EACCES` on a workspace sym
 Windows Developer Mode or use a terminal with permission to create symbolic links rather than
 changing the workspace configuration. More detail is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## Windows portable release
+
+Each successful push to `main` runs all CI checks and creates a separate GitHub Release linked to
+that commit. The release includes a Windows x64 ZIP containing Pluton and its Node.js runtime, a
+link to the published Docker image, quick-start instructions for both, and a source ZIP for that
+commit.
+
+For the portable ZIP, extract it and run `Start-Pluton.cmd`; no separate Node.js installation is
+needed. The launcher opens Pluton in the browser at `http://127.0.0.1:8787` and prints the first-run
+setup token in the server window.
+
+The vault and server settings are stored under `%LOCALAPPDATA%\Pluton`, separately from the
+application folder so they survive replacing the application during an update. The folder picker is
+limited to the current Windows user profile. Git must be installed separately to use Git
+synchronization.
+
+
 ## Docker
 
 Install Docker Engine and Compose v2 first. Create a host folder for your vault, then copy and edit

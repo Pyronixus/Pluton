@@ -30,7 +30,7 @@ COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/server/public ./server/public
 
 ENV PORT=8787 \
-    HOST=localhost \
+    HOST=0.0.0.0 \
     DATA_DIR=/data \
     VAULT_PATH=/vault \
     ALLOWED_ROOTS=/vault \
